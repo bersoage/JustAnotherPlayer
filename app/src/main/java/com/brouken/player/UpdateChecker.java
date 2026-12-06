@@ -26,11 +26,18 @@ import java.util.regex.Pattern;
 /**
  * Looks for a newer APK in the "beta" release on GitHub, downloads it and opens the system
  * installer. Never installs silently: Android always asks for confirmation.
+ *
+ * The APK keeps a fixed name, {@code JustAnotherPlayer.apk}, so other apps (FlareBelt) can link
+ * to it: https://github.com/bersoage/justanotherplayer/releases/download/beta/JustAnotherPlayer.apk
+ * The beta number comes from the release title ("JustAnotherPlayer beta 14"). Older betas looked
+ * for "JustAnotherPlayer-betaN.apk", which is still read as a fallback.
  */
 final class UpdateChecker {
 
     private static final String API =
             "https://api.github.com/repos/bersoage/JustAnotherPlayer/releases/tags/beta";
+    private static final String FIXED = "JustAnotherPlayer.apk";
+    private static final Pattern TITLE = Pattern.compile("beta (\\d+)");
     private static final Pattern NAME = Pattern.compile("JustAnotherPlayer-beta(\\d+)\\.apk");
     private static final String PREFS = "audio_adjust";
     private static final String KEY_LAST = "update_last_check";
@@ -61,10 +68,23 @@ final class UpdateChecker {
                 c.setRequestProperty("Accept", "application/vnd.github+json");
                 c.setRequestProperty("User-Agent", "JustAnotherPlayer");
                 final String body = readAll(c.getInputStream());
-                final JSONArray assets = new JSONObject(body).getJSONArray("assets");
+                final JSONObject release = new JSONObject(body);
+                final JSONArray assets = release.getJSONArray("assets");
                 int remote = -1;
                 String url = null;
-                for (int i = 0; i < assets.length(); i++) {
+                // Fixed name, number from the title.
+                final Matcher t = TITLE.matcher(release.optString("name", ""));
+                if (t.find()) {
+                    for (int i = 0; i < assets.length(); i++) {
+                        final JSONObject a = assets.getJSONObject(i);
+                        if (FIXED.equals(a.getString("name"))) {
+                            remote = Integer.parseInt(t.group(1));
+                            url = a.getString("browser_download_url");
+                        }
+                    }
+                }
+                // Fallback: numbered name (betas before the fixed name).
+                for (int i = 0; url == null && i < assets.length(); i++) {
                     final JSONObject a = assets.getJSONObject(i);
                     final Matcher m = NAME.matcher(a.getString("name"));
                     if (m.matches()) {

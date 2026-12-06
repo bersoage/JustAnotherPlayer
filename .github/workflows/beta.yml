@@ -36,13 +36,16 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/latestUniversal/debug/*.apk out/JustAnotherPlayer-beta${{ github.run_number }}.apk
+          cp app/build/outputs/apk/latestUniversal/debug/*.apk out/JustAnotherPlayer.apk
+          # Transición: el Just ya instalado (beta 13 o anterior) busca el nombre con número.
+          # Sacar esta copia cuando la beta instalada en la tele sea una que lee el nombre fijo.
+          cp out/JustAnotherPlayer.apk out/JustAnotherPlayer-beta${{ github.run_number }}.apk
           ls -la out
 
       - uses: actions/upload-artifact@v4
         with:
           name: JustAnotherPlayer-beta${{ github.run_number }}
-          path: out/JustAnotherPlayer-beta${{ github.run_number }}.apk
+          path: out/JustAnotherPlayer.apk
 
       - name: Publish to the "beta" release
         env:
@@ -52,7 +55,11 @@ jobs:
           for a in $(gh release view beta --json assets --jq '.assets[].name'); do
             gh release delete-asset beta "$a" -y
           done
-          gh release upload beta out/JustAnotherPlayer-beta${{ github.run_number }}.apk
+          gh release upload beta out/JustAnotherPlayer.apk out/JustAnotherPlayer-beta${{ github.run_number }}.apk
+          # El número va en el título: el actualizador lo lee de ahí. Link fijo para otras apps:
+          # https://github.com/bersoage/justanotherplayer/releases/download/beta/JustAnotherPlayer.apk
+          gh release edit beta --title "JustAnotherPlayer beta ${{ github.run_number }}" \
+            --notes "Beta ${{ github.run_number }}. Link fijo: https://github.com/bersoage/justanotherplayer/releases/download/beta/JustAnotherPlayer.apk"
 
       - name: Move the "beta" tag to this commit
         run: |
