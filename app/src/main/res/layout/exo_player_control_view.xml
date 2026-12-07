@@ -68,6 +68,12 @@
       <ImageButton android:id="@+id/exo_settings"
           style="@style/ExoStyledControls.Button.Bottom.Settings"/>
 
+      <ImageButton android:id="@+id/exo_audio_track"
+          style="@style/ExoStyledControls.Button.Bottom.AudioTrack"/>
+
+      <ImageButton android:id="@+id/exo_playback_speed"
+          style="@style/ExoStyledControls.Button.Bottom.PlaybackSpeed"/>
+
       <ImageButton android:id="@+id/exo_fullscreen"
           style="@style/ExoStyledControls.Button.Bottom.FullScreen"/>
 

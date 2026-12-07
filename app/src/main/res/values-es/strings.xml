@@ -119,4 +119,7 @@
     <string name="pref_translate_show_original_on">El texto original, chico y en gris, abajo de la traducción</string>
     <string name="pref_translate_show_original_off">Solo la traducción</string>
     <string name="subtitle_translated">(traducido)</string>
+    <string name="subtitle_menu_title">Subtítulos</string>
+    <string name="subtitle_menu_none">Ninguno</string>
+    <string name="subtitle_menu_translate">Traducir al %1$s</string>
 </resources>

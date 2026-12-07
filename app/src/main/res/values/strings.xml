@@ -122,4 +122,7 @@
     <string name="pref_translate_show_original_on">The original text, small and gray, below the translation</string>
     <string name="pref_translate_show_original_off">Only the translation</string>
     <string name="subtitle_translated">(translated)</string>
+    <string name="subtitle_menu_title">Subtitles</string>
+    <string name="subtitle_menu_none">None</string>
+    <string name="subtitle_menu_translate">Translate to %1$s</string>
 </resources>

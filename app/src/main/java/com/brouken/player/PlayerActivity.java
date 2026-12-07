@@ -185,6 +185,7 @@ public class PlayerActivity extends Activity {
     private boolean restorePlayState;
     private boolean restorePlayStateAllowed;
     private boolean play;
+    private CustomDefaultTrackNameProvider trackNames;
     private float subtitlesScale;
     private boolean isScrubbing;
     private boolean scrubbingNoticeable;
@@ -581,6 +582,7 @@ public class PlayerActivity extends Activity {
 
         try {
             CustomDefaultTrackNameProvider customDefaultTrackNameProvider = new CustomDefaultTrackNameProvider(getResources());
+            trackNames = customDefaultTrackNameProvider;
             final Field field = PlayerControlView.class.getDeclaredField("trackNameProvider");
             field.setAccessible(true);
             field.set(controlView, customDefaultTrackNameProvider);
@@ -619,16 +621,26 @@ public class PlayerActivity extends Activity {
 
         exoSettings = exoBasicControls.findViewById(R.id.exo_settings);
         exoBasicControls.removeView(exoSettings);
+        // Audio track and speed straight on the bar (Media3 wires them to its own lists).
+        final ImageButton exoAudioTrack = exoBasicControls.findViewById(R.id.exo_audio_track);
+        exoBasicControls.removeView(exoAudioTrack);
+        final ImageButton exoSpeed = exoBasicControls.findViewById(R.id.exo_playback_speed);
+        exoBasicControls.removeView(exoSpeed);
         final ImageButton exoRepeat = exoBasicControls.findViewById(R.id.exo_repeat_toggle);
         exoBasicControls.removeView(exoRepeat);
         //exoBasicControls.setVisibility(View.GONE);
 
-        exoSettings.setOnLongClickListener(view -> {
-            //askForScope(false, false);
+        // One click: Just's settings (speed and audio track have their own buttons now).
+        exoSettings.setOnClickListener(view -> {
             Intent intent = new Intent(this, SettingsActivity.class);
             startActivityForResult(intent, REQUEST_SETTINGS);
-            return true;
         });
+
+        if (trackNames == null) {
+            trackNames = new CustomDefaultTrackNameProvider(getResources());
+        }
+        exoSubtitle.setOnClickListener(v -> SubtitleMenu.show(this, player, v, trackNames,
+                () -> autoTranslateSubtitles(true)));
 
         exoSubtitle.setOnLongClickListener(v -> {
             enableRotation();
@@ -649,6 +661,8 @@ public class PlayerActivity extends Activity {
 
         controls.addView(buttonOpen);
         controls.addView(exoSubtitle);
+        controls.addView(exoAudioTrack);
+        controls.addView(exoSpeed);
         controls.addView(buttonAspectRatio);
         controls.addView(buttonAudio);
         if (Utils.isPiPSupported(this) && buttonPiP != null) {
@@ -1320,6 +1334,10 @@ public class PlayerActivity extends Activity {
         } else if (requestCode == REQUEST_SETTINGS) {
             mPrefs.loadUserPreferences();
             SubtitleTranslator.prepare(this);
+            if (player != null) {
+                SubtitleTranslator.setActive(SubtitleMenu.selected(player));
+                SubtitleTranslator.refresh();
+            }
             updateSubtitleStyle(this);
         } else {
             super.onActivityResult(requestCode, resultCode, data);
@@ -1862,7 +1880,7 @@ public class PlayerActivity extends Activity {
                     if (!apiAccess) {
                         setSelectedTracks(mPrefs.subtitleTrackId, mPrefs.audioTrackId);
                     }
-                    autoTranslateSubtitles();
+                    autoTranslateSubtitles(false);
                 }
             } else if (state == Player.STATE_ENDED) {
                 playbackFinished = true;
@@ -2038,16 +2056,16 @@ public class PlayerActivity extends Activity {
      * lets SubtitleTranslator show it translated. Leaves alone a track the user chose for this video
      * and videos whose audio is already in the chosen language.
      */
-    private void autoTranslateSubtitles() {
+    private void autoTranslateSubtitles(final boolean asked) {
         if (!SubtitleTranslator.enabled || player == null) {
             return;
         }
-        final String saved = apiAccess ? null : mPrefs.subtitleTrackId;
+        final String saved = apiAccess || asked ? null : mPrefs.subtitleTrackId;
         if (saved != null && !"#none".equals(saved)) {
             return;
         }
         final Tracks tracks = player.getCurrentTracks();
-        if (SubtitleTranslator.isTarget(selectedFormat(tracks, C.TRACK_TYPE_AUDIO))) {
+        if (!asked && SubtitleTranslator.isTarget(selectedFormat(tracks, C.TRACK_TYPE_AUDIO))) {
             return;
         }
         final Format current = selectedFormat(tracks, C.TRACK_TYPE_TEXT);

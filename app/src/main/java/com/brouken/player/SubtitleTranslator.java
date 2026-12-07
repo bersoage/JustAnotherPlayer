@@ -67,6 +67,8 @@ final class SubtitleTranslator {
     private static volatile boolean unavailable = false;
 
     private static final Handler main = new Handler(Looper.getMainLooper());
+    /** Re-sends the line on screen through the newest player's output (main thread). */
+    private static volatile Runnable refresher;
     private static final LruCache<String, String> cache = new LruCache<>(5000);
     private static final Set<String> pending = new HashSet<>();
     private static final Map<String, Translator> translators = new HashMap<>();
@@ -81,6 +83,17 @@ final class SubtitleTranslator {
         enabled = prefs.getBoolean(PREF_ENABLED, true) && !unavailable;
         showOriginal = prefs.getBoolean(PREF_SHOW_ORIGINAL, false);
         target = resolveTarget(prefs.getString(PREF_TARGET, TARGET_DEVICE));
+        if (!enabled) {
+            activeSource = null;
+        }
+    }
+
+    /** Shows the line on screen again with the current settings (after a switch is flipped). */
+    static void refresh() {
+        final Runnable r = refresher;
+        if (r != null) {
+            r.run();
+        }
     }
 
     static String resolveTarget(final String value) {
@@ -380,9 +393,16 @@ final class SubtitleTranslator {
     // ---- On screen ----
 
     static TextOutput wrapOutput(final TextOutput real) {
-        return new TextOutput() {
+        final class Output implements TextOutput {
             private CueGroup last;
             private Runnable fallback;
+
+            /** The line on screen, sent again (after a switch is flipped). */
+            void resend() {
+                if (last != null) {
+                    onCues(last);
+                }
+            }
 
             @Override
             public void onCues(List<Cue> cues) {
@@ -428,7 +448,10 @@ final class SubtitleTranslator {
                 };
                 main.postDelayed(fallback, WAIT_MS);
             }
-        };
+        }
+        final Output output = new Output();
+        refresher = output::resend;
+        return output;
     }
 
     /** The group with its lines translated, or null if some line isn't ready. */
