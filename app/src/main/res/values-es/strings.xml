@@ -122,4 +122,5 @@
     <string name="subtitle_menu_title">Subtítulos</string>
     <string name="subtitle_menu_none">Ninguno</string>
     <string name="subtitle_menu_translate">Traducir al %1$s</string>
+    <string name="button_more">Más</string>
 </resources>

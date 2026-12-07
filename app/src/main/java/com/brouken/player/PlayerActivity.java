@@ -176,6 +176,12 @@ public class PlayerActivity extends Activity {
     private ImageButton buttonAudio;
     private ImageButton buttonRotation;
     private ImageButton exoSettings;
+    /** Portrait (phone): only a few buttons on the bar, the rest behind "⋮". */
+    private ImageButton buttonMore;
+    private final List<View> overflowButtons = new ArrayList<>();
+    /** Going to Just's settings: keep the player instead of rebuilding it on return. */
+    private boolean keepPlayer;
+    private boolean resumeAfterSettings;
     private ImageButton exoPlayPause;
     private ProgressBar loadingProgressBar;
     private PlayerControlView controlView;
@@ -632,6 +638,12 @@ public class PlayerActivity extends Activity {
 
         // One click: Just's settings (speed and audio track have their own buttons now).
         exoSettings.setOnClickListener(view -> {
+            // Pause and keep the player: rebuilding it on return left some TVs on a black screen.
+            keepPlayer = player != null;
+            resumeAfterSettings = player != null && player.isPlaying();
+            if (player != null) {
+                player.pause();
+            }
             Intent intent = new Intent(this, SettingsActivity.class);
             startActivityForResult(intent, REQUEST_SETTINGS);
         });
@@ -675,6 +687,20 @@ public class PlayerActivity extends Activity {
             controls.addView(buttonRotation);
         }
         controls.addView(exoSettings);
+
+        buttonMore = new ImageButton(this, null, 0, R.style.ExoStyledControls_Button_Bottom);
+        buttonMore.setId(View.generateViewId());
+        buttonMore.setImageResource(R.drawable.ic_more_vert_24dp);
+        buttonMore.setContentDescription(getString(R.string.button_more));
+        buttonMore.setOnClickListener(this::showMoreMenu);
+        controls.addView(buttonMore);
+        for (int i = 0; i < controls.getChildCount(); i++) {
+            final View child = controls.getChildAt(i);
+            if (child != exoSubtitle && child != exoAudioTrack && child != buttonMore) {
+                overflowButtons.add(child);
+            }
+        }
+        updateBarForOrientation(getResources().getConfiguration().orientation);
 
         exoBasicControls.addView(horizontalScrollView);
 
@@ -774,7 +800,19 @@ public class PlayerActivity extends Activity {
             playerView.removeCallbacks(barsHider);
             Utils.toggleSystemUi(this, playerView, true);
         }
-        initializePlayer();
+        if (keepPlayer && player != null) {
+            // Back from Just's settings: same player, just carry on.
+            keepPlayer = false;
+            SubtitleTranslator.setActive(SubtitleMenu.selected(player));
+            SubtitleTranslator.refresh();
+            if (resumeAfterSettings) {
+                player.play();
+            }
+        } else {
+            keepPlayer = false;
+            initializePlayer();
+        }
+        resumeAfterSettings = false;
         updateButtonRotation();
     }
 
@@ -802,7 +840,9 @@ public class PlayerActivity extends Activity {
             playerView.removeCallbacks(barsHider);
         }
         playerView.setCustomErrorMessage(null);
-        releasePlayer(false);
+        if (!keepPlayer) {
+            releasePlayer(false);
+        }
     }
 
     @SuppressLint("GestureBackNavigation")
@@ -2285,6 +2325,33 @@ public class PlayerActivity extends Activity {
         updateSubtitleViewMargin();
 
         updateButtonRotation();
+        updateBarForOrientation(newConfig.orientation);
+    }
+
+    /** Portrait: subtitles, audio track and "⋮"; landscape and TV: every button on the bar. */
+    private void updateBarForOrientation(final int orientation) {
+        if (buttonMore == null) {
+            return;
+        }
+        final boolean portrait = orientation == Configuration.ORIENTATION_PORTRAIT && !isTvBox;
+        for (View v : overflowButtons) {
+            v.setVisibility(portrait ? View.GONE : View.VISIBLE);
+        }
+        buttonMore.setVisibility(portrait ? View.VISIBLE : View.GONE);
+    }
+
+    private void showMoreMenu(final View anchor) {
+        final android.widget.PopupMenu menu = new android.widget.PopupMenu(this, anchor);
+        for (int i = 0; i < overflowButtons.size(); i++) {
+            final View v = overflowButtons.get(i);
+            final CharSequence label = v.getContentDescription();
+            menu.getMenu().add(0, i, i, label != null ? label : "?").setEnabled(v.isEnabled());
+        }
+        menu.setOnMenuItemClickListener(item -> {
+            overflowButtons.get(item.getItemId()).performClick();
+            return true;
+        });
+        menu.show();
     }
 
     void showError(ExoPlaybackException error) {
