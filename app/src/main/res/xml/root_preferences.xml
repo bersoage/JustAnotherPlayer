@@ -65,6 +65,28 @@
     <PreferenceCategory app:title="@string/pref_subtitle_header">
 
         <SwitchPreferenceCompat
+            app:key="translateSubtitles"
+            app:defaultValue="true"
+            app:summaryOn="@string/pref_translate_on"
+            app:summaryOff="@string/pref_translate_off"
+            app:title="@string/pref_translate" />
+
+        <ListPreference
+            app:key="translateTarget"
+            android:defaultValue="device"
+            app:dependency="translateSubtitles"
+            app:title="@string/pref_translate_target"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:key="translateShowOriginal"
+            app:defaultValue="false"
+            app:dependency="translateSubtitles"
+            app:summaryOn="@string/pref_translate_show_original_on"
+            app:summaryOff="@string/pref_translate_show_original_off"
+            app:title="@string/pref_translate_show_original" />
+
+        <SwitchPreferenceCompat
             app:key="subtitleStyleEmbedded"
             app:defaultValue="true"
             android:summaryOn="@string/pref_subtitle_style_embedded_on"

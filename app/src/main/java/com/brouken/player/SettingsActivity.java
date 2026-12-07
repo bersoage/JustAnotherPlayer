@@ -130,6 +130,23 @@ public class SettingsActivity extends AppCompatActivity {
                 listPreferenceLanguageAudio.setEntries(entries.values().toArray(new String[0]));
                 listPreferenceLanguageAudio.setEntryValues(entries.keySet().toArray(new String[0]));
             }
+
+            ListPreference listPreferenceTranslateTarget = findPreference(SubtitleTranslator.PREF_TARGET);
+            if (listPreferenceTranslateTarget != null) {
+                LinkedHashMap<String, String> languages = new LinkedHashMap<>();
+                for (String language : com.google.mlkit.nl.translate.TranslateLanguage.getAllLanguages()) {
+                    languages.put(language, SubtitleTranslator.displayName(language));
+                }
+                Collator collator = Collator.getInstance();
+                collator.setStrength(Collator.PRIMARY);
+                Utils.orderByValue(languages, collator::compare);
+                LinkedHashMap<String, String> entries = new LinkedHashMap<>();
+                entries.put(SubtitleTranslator.TARGET_DEVICE, getString(R.string.pref_language_track_device)
+                        + " (" + SubtitleTranslator.displayName(SubtitleTranslator.resolveTarget(SubtitleTranslator.TARGET_DEVICE)) + ")");
+                entries.putAll(languages);
+                listPreferenceTranslateTarget.setEntries(entries.values().toArray(new String[0]));
+                listPreferenceTranslateTarget.setEntryValues(entries.keySet().toArray(new String[0]));
+            }
         }
 
         @Override

@@ -111,4 +111,12 @@
     <string name="sync_overlay_hint_sub">◀ subtítulos antes · después ▶ (mantené apretado para correr rápido) · OK cierra</string>
     <string name="buffer_indicator_seconds">⬇ %1$d s</string>
     <string name="buffer_indicator_loading">cargando… %1$d s</string>
+    <string name="pref_translate">Traducir subtítulos automáticamente</string>
+    <string name="pref_translate_on">Los subtítulos que no están en tu idioma se muestran traducidos (en el aparato, sin internet)</string>
+    <string name="pref_translate_off">Los subtítulos se muestran como vienen</string>
+    <string name="pref_translate_target">Traducir siempre al</string>
+    <string name="pref_translate_show_original">Mostrar también el original</string>
+    <string name="pref_translate_show_original_on">El texto original, chico y en gris, abajo de la traducción</string>
+    <string name="pref_translate_show_original_off">Solo la traducción</string>
+    <string name="subtitle_translated">(traducido)</string>
 </resources>

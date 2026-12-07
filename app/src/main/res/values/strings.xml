@@ -114,4 +114,12 @@
     <string name="sync_overlay_hint_sub">◀ subtitles earlier · later ▶ (hold to go faster) · OK to close</string>
     <string name="buffer_indicator_seconds">⬇ %1$d s</string>
     <string name="buffer_indicator_loading">loading… %1$d s</string>
+    <string name="pref_translate">Translate subtitles automatically</string>
+    <string name="pref_translate_on">Subtitles not in your language are shown translated (on the device, no internet needed)</string>
+    <string name="pref_translate_off">Subtitles are shown as they come</string>
+    <string name="pref_translate_target">Always translate to</string>
+    <string name="pref_translate_show_original">Also show the original</string>
+    <string name="pref_translate_show_original_on">The original text, small and gray, below the translation</string>
+    <string name="pref_translate_show_original_off">Only the translation</string>
+    <string name="subtitle_translated">(translated)</string>
 </resources>

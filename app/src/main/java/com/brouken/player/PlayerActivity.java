@@ -61,6 +61,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
@@ -256,6 +257,9 @@ public class PlayerActivity extends Activity {
         }
 
         isTvBox = Utils.isTvBox(this);
+
+        // Subtitle translation: bring the language pack in quietly, so it's ready for the first video.
+        SubtitleTranslator.prepare(this);
 
         // Look for a newer beta a few seconds after opening (silent when there is nothing new).
         getWindow().getDecorView().postDelayed(() -> {
@@ -1315,6 +1319,7 @@ public class PlayerActivity extends Activity {
             }
         } else if (requestCode == REQUEST_SETTINGS) {
             mPrefs.loadUserPreferences();
+            SubtitleTranslator.prepare(this);
             updateSubtitleStyle(this);
         } else {
             super.onActivityResult(requestCode, resultCode, data);
@@ -1409,7 +1414,8 @@ public class PlayerActivity extends Activity {
                     androidx.media3.exoplayer.text.TextOutput textRendererOutput,
                     androidx.media3.exoplayer.metadata.MetadataOutput metadataRendererOutput) {
                 final androidx.media3.exoplayer.Renderer[] renderers = super.createRenderers(eventHandler,
-                        videoRendererEventListener, audioRendererEventListener, textRendererOutput,
+                        videoRendererEventListener, audioRendererEventListener,
+                        SubtitleTranslator.wrapOutput(textRendererOutput),
                         metadataRendererOutput);
                 if (SubtitleShift.enabled) {
                     for (int i = 0; i < renderers.length; i++) {
@@ -1425,7 +1431,8 @@ public class PlayerActivity extends Activity {
 
         ExoPlayer.Builder playerBuilder = new ExoPlayer.Builder(this, renderersFactory)
                 .setTrackSelector(trackSelector)
-                .setMediaSourceFactory(new DefaultMediaSourceFactory(this, extractorsFactory));
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(this, extractorsFactory)
+                        .setSubtitleParserFactory(SubtitleTranslator.wrapParserFactory()));
 
         if (haveMedia && isNetworkUri) {
             if (mPrefs.mediaUri.getScheme().toLowerCase().startsWith("http")) {
@@ -1435,7 +1442,8 @@ public class PlayerActivity extends Activity {
                     headers.put("Authorization", "Basic " + Base64.encodeToString(userInfo.getBytes(), Base64.NO_WRAP));
                     DefaultHttpDataSource.Factory defaultHttpDataSourceFactory = new DefaultHttpDataSource.Factory();
                     defaultHttpDataSourceFactory.setDefaultRequestProperties(headers);
-                    playerBuilder.setMediaSourceFactory(new DefaultMediaSourceFactory(defaultHttpDataSourceFactory, extractorsFactory));
+                    playerBuilder.setMediaSourceFactory(new DefaultMediaSourceFactory(defaultHttpDataSourceFactory, extractorsFactory)
+                            .setSubtitleParserFactory(SubtitleTranslator.wrapParserFactory()));
                 }
             }
         }
@@ -1681,6 +1689,7 @@ public class PlayerActivity extends Activity {
     private class PlayerListener implements Player.Listener {
         @Override
         public void onTracksChanged(Tracks tracks) {
+            SubtitleTranslator.setActive(selectedFormat(tracks, C.TRACK_TYPE_TEXT));
             // HDR10 forced on a Dolby Vision-only file (profile 5): no HDR10 layer to play.
             // Switch back to Dolby Vision so the video doesn't go black.
             if (HdrModeCodecSelector.mode != HdrModeCodecSelector.MODE_HDR10) {
@@ -1853,6 +1862,7 @@ public class PlayerActivity extends Activity {
                     if (!apiAccess) {
                         setSelectedTracks(mPrefs.subtitleTrackId, mPrefs.audioTrackId);
                     }
+                    autoTranslateSubtitles();
                 }
             } else if (state == Player.STATE_ENDED) {
                 playbackFinished = true;
@@ -2004,6 +2014,96 @@ public class PlayerActivity extends Activity {
         return null;
     }
 
+    @Nullable
+    private static Format selectedFormat(final Tracks tracks, final int trackType) {
+        for (Tracks.Group group : tracks.getGroups()) {
+            if (group.getType() != trackType) {
+                continue;
+            }
+            for (int i = 0; i < group.length; i++) {
+                if (group.isTrackSelected(i)) {
+                    return group.getTrackFormat(i);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean isForcedOrSdhLabel(final Format format, final String word) {
+        return format.label != null && format.label.toLowerCase(Locale.ROOT).contains(word);
+    }
+
+    /**
+     * The lazy way: with no subtitles in the chosen language on screen, picks the best track and
+     * lets SubtitleTranslator show it translated. Leaves alone a track the user chose for this video
+     * and videos whose audio is already in the chosen language.
+     */
+    private void autoTranslateSubtitles() {
+        if (!SubtitleTranslator.enabled || player == null) {
+            return;
+        }
+        final String saved = apiAccess ? null : mPrefs.subtitleTrackId;
+        if (saved != null && !"#none".equals(saved)) {
+            return;
+        }
+        final Tracks tracks = player.getCurrentTracks();
+        if (SubtitleTranslator.isTarget(selectedFormat(tracks, C.TRACK_TYPE_AUDIO))) {
+            return;
+        }
+        final Format current = selectedFormat(tracks, C.TRACK_TYPE_TEXT);
+        if (current != null && (current.selectionFlags & C.SELECTION_FLAG_FORCED) == 0
+                && (SubtitleTranslator.isTarget(current) || SubtitleTranslator.translates(current))) {
+            return;
+        }
+        Tracks.Group best = null;
+        int bestIndex = 0;
+        int bestScore = 0;
+        for (Tracks.Group group : tracks.getGroups()) {
+            if (group.getType() != C.TRACK_TYPE_TEXT) {
+                continue;
+            }
+            for (int i = 0; i < group.length; i++) {
+                if (!group.isTrackSupported(i)) {
+                    continue;
+                }
+                final Format format = group.getTrackFormat(i);
+                int score;
+                if (SubtitleTranslator.isTarget(format) && !SubtitleTranslator.isBitmap(format)) {
+                    score = 1000;
+                } else if (SubtitleTranslator.translates(format)) {
+                    // English translates best.
+                    score = "en".equals(SubtitleTranslator.languageOf(format)) ? 500 : 100;
+                } else {
+                    continue;
+                }
+                if ((format.selectionFlags & C.SELECTION_FLAG_FORCED) != 0 || isForcedOrSdhLabel(format, "forced")
+                        || isForcedOrSdhLabel(format, "forzad")) {
+                    score -= 90;
+                }
+                if (isForcedOrSdhLabel(format, "sdh")) {
+                    score -= 10;
+                }
+                if ((format.selectionFlags & C.SELECTION_FLAG_DEFAULT) != 0) {
+                    score += 5;
+                }
+                if (score > bestScore) {
+                    best = group;
+                    bestIndex = i;
+                    bestScore = score;
+                }
+            }
+        }
+        if (best == null) {
+            return;
+        }
+        final List<Integer> indexes = new ArrayList<>();
+        indexes.add(bestIndex);
+        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                .setOverrideForType(new TrackSelectionOverride(best.getMediaTrackGroup(), indexes))
+                .build());
+    }
+
     public void setSelectedTracks(final String subtitleId, final String audioId) {
         if ("#none".equals(subtitleId)) {
             if (trackSelector == null) {
@@ -2015,22 +2115,16 @@ public class PlayerActivity extends Activity {
         TrackGroup subtitleGroup = getTrackGroupFromFormatId(C.TRACK_TYPE_TEXT, subtitleId);
         TrackGroup audioGroup = getTrackGroupFromFormatId(C.TRACK_TYPE_AUDIO, audioId);
 
-        TrackSelectionParameters.Builder overridesBuilder = new TrackSelectionParameters.Builder(this);
-        TrackSelectionOverride trackSelectionOverride = null;
         final List<Integer> tracks = new ArrayList<>(); tracks.add(0);
-        if (subtitleGroup != null) {
-            trackSelectionOverride = new TrackSelectionOverride(subtitleGroup, tracks);
-            overridesBuilder.addOverride(trackSelectionOverride);
-        }
-        if (audioGroup != null) {
-            trackSelectionOverride = new TrackSelectionOverride(audioGroup, tracks);
-            overridesBuilder.addOverride(trackSelectionOverride);
-        }
-
         if (player != null) {
+            // Both: before, only the last override was applied, so a remembered subtitle track was
+            // lost whenever an audio track was remembered too.
             TrackSelectionParameters.Builder trackSelectionParametersBuilder = player.getTrackSelectionParameters().buildUpon();
-            if (trackSelectionOverride != null) {
-                trackSelectionParametersBuilder.setOverrideForType(trackSelectionOverride);
+            if (subtitleGroup != null) {
+                trackSelectionParametersBuilder.setOverrideForType(new TrackSelectionOverride(subtitleGroup, tracks));
+            }
+            if (audioGroup != null) {
+                trackSelectionParametersBuilder.setOverrideForType(new TrackSelectionOverride(audioGroup, tracks));
             }
             player.setTrackSelectionParameters(trackSelectionParametersBuilder.build());
         }

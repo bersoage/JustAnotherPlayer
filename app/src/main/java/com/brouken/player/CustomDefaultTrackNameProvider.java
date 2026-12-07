@@ -7,8 +7,11 @@ import androidx.media3.common.MimeTypes;
 import androidx.media3.ui.DefaultTrackNameProvider;
 
 class CustomDefaultTrackNameProvider extends DefaultTrackNameProvider {
+    private final Resources resources;
+
     public CustomDefaultTrackNameProvider(Resources resources) {
         super(resources);
+        this.resources = resources;
     }
 
     @Override
@@ -30,6 +33,12 @@ class CustomDefaultTrackNameProvider extends DefaultTrackNameProvider {
             if (!trackName.startsWith(format.label)) { // HACK
                 trackName += " - " + format.label;
             }
+        }
+        if (format.sampleMimeType != null && (MimeTypes.isText(format.sampleMimeType)
+                || MimeTypes.APPLICATION_MEDIA3_CUES.equals(format.sampleMimeType))
+                && SubtitleTranslator.translates(format)) {
+            trackName += " → " + SubtitleTranslator.displayName(SubtitleTranslator.target)
+                    + " " + resources.getString(R.string.subtitle_translated);
         }
         return trackName;
     }

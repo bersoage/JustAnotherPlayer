@@ -95,6 +95,15 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    packaging {
+        jniLibs {
+            // The translator brings ~16 MB of native code per processor type. TVs and phones are ARM:
+            // leave it out of the x86 builds (emulators), where translation just stays off.
+            excludes += ['lib/x86/libtranslate_jni.so', 'lib/x86_64/libtranslate_jni.so']
+            // Compressed inside the APK: the download is about half the size.
+            useLegacyPackaging = true
+        }
+    }
     lint {
         disable 'MissingTranslation'
         disable 'UnsafeOptInUsageError'
@@ -132,6 +141,8 @@ dependencies {
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'com.squareup.okhttp3:okhttp:5.5.0'
     implementation 'com.sigpwned:chardet4j:78.1.0'
+    // Subtitle translation on the device (language packs download by themselves when needed).
+    implementation 'com.google.mlkit:translate:17.0.3'
     implementation project(path: ':doubletapplayerview')
     implementation project(path: ':android-file-chooser')
     implementation fileTree(dir: "libs", include: ["lib-*.aar"])
