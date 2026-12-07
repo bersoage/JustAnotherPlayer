@@ -33,7 +33,6 @@ import android.media.audiofx.LoudnessEnhancer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.os.Parcelable;
 import android.provider.DocumentsContract;
 import android.provider.Settings;
@@ -183,8 +182,8 @@ public class PlayerActivity extends Activity {
     /** Going to Just's settings: keep the player instead of rebuilding it on return. */
     private boolean keepPlayer;
     private boolean resumeAfterSettings;
-    /** When the automatic subtitle choice ran for this video (a detected language may redo it, briefly). */
-    private long autoSubsAt;
+    /** The automatic subtitle choice already ran for this video (a detected language may redo it). */
+    private boolean autoSubsDone;
     private ImageButton exoPlayPause;
     private ProgressBar loadingProgressBar;
     private PlayerControlView controlView;
@@ -274,8 +273,7 @@ public class PlayerActivity extends Activity {
         final java.lang.ref.WeakReference<PlayerActivity> self = new java.lang.ref.WeakReference<>(this);
         SubtitleTranslator.onDetected = () -> {
             final PlayerActivity activity = self.get();
-            if (activity != null && activity.player != null
-                    && SystemClock.elapsedRealtime() - activity.autoSubsAt < 30_000) {
+            if (activity != null && activity.player != null && activity.autoSubsDone && !SubtitleMenu.userChose) {
                 activity.autoTranslateSubtitles(false);
             }
         };
@@ -1457,6 +1455,8 @@ public class PlayerActivity extends Activity {
         DefaultExtractorsFactory extractorsFactory = new DefaultExtractorsFactory()
                 .setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ENABLE_HDMV_DTS_AUDIO_STREAMS)
                 .setTsExtractorTimestampSearchBytes(1500 * TsExtractor.TS_PACKET_SIZE);
+        // Our parser (translation prefetch, language detection) also for subtitles inside the file.
+        extractorsFactory.setSubtitleParserFactory(SubtitleTranslator.wrapParserFactory());
         AudioPanel.load(this);
         if (haveMedia) {
             VideoMemory.apply(this, mPrefs);
@@ -1608,6 +1608,7 @@ public class PlayerActivity extends Activity {
             notifyAudioSessionUpdate(true);
 
             videoLoading = true;
+            autoSubsDone = false;
 
             updateLoading(true);
 
@@ -1932,7 +1933,8 @@ public class PlayerActivity extends Activity {
                     if (!apiAccess) {
                         setSelectedTracks(mPrefs.subtitleTrackId, mPrefs.audioTrackId);
                     }
-                    autoSubsAt = SystemClock.elapsedRealtime();
+                    autoSubsDone = true;
+                    SubtitleMenu.userChose = false;
                     autoTranslateSubtitles(false);
                 }
             } else if (state == Player.STATE_ENDED) {

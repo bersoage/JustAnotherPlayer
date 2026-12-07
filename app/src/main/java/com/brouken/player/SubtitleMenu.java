@@ -35,6 +35,9 @@ import java.util.List;
  */
 final class SubtitleMenu {
 
+    /** The subtitles were picked by hand in this video: a late language detection must not change them. */
+    static boolean userChose;
+
     private SubtitleMenu() {
     }
 
@@ -135,6 +138,7 @@ final class SubtitleMenu {
             group.setOnCheckedChangeListener((radioGroup, id) -> {
                 for (int i = 0; i < radioGroup.getChildCount(); i++) {
                     if (radioGroup.getChildAt(i).getId() == id) {
+                        userChose = true;
                         actions.get(i).run();
                         break;
                     }

@@ -16,7 +16,10 @@ class CustomDefaultTrackNameProvider extends DefaultTrackNameProvider {
 
     @Override
     public String getTrackName(Format format) {
-        String trackName = super.getTrackName(format);
+        // Language guessed from the text: name the track with it instead of "Unknown (und)".
+        final boolean detected = SubtitleTranslator.isDetected(format);
+        String trackName = super.getTrackName(detected
+                ? format.buildUpon().setLanguage(SubtitleTranslator.languageOf(format)).build() : format);
         if (format.sampleMimeType != null) {
             String sampleFormat = formatNameFromMime(format.sampleMimeType);
             if (sampleFormat == null) {
@@ -34,9 +37,8 @@ class CustomDefaultTrackNameProvider extends DefaultTrackNameProvider {
                 trackName += " - " + format.label;
             }
         }
-        if (SubtitleTranslator.isDetected(format)) {
-            trackName += " (" + resources.getString(R.string.subtitle_detected,
-                    SubtitleTranslator.displayName(SubtitleTranslator.languageOf(format)).toLowerCase()) + ")";
+        if (detected) {
+            trackName += " (" + resources.getString(R.string.subtitle_detected) + ")";
         }
         if (format.sampleMimeType != null && (MimeTypes.isText(format.sampleMimeType)
                 || MimeTypes.APPLICATION_MEDIA3_CUES.equals(format.sampleMimeType))

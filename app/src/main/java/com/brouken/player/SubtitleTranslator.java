@@ -69,8 +69,8 @@ final class SubtitleTranslator {
     private static volatile Format activeFormat = null;
 
     // Tracks with no language in the file: guessed from their first lines (ML Kit Language ID).
-    private static final int DETECT_CHARS = 300;
-    private static final int DETECT_MAX_CUES = 12;
+    private static final int DETECT_CHARS = 120;
+    private static final int DETECT_MAX_CUES = 6;
     private static final Map<String, String> detected = new ConcurrentHashMap<>();
     private static final Map<String, StringBuilder> sample = new ConcurrentHashMap<>();
     private static final Set<String> detecting = ConcurrentHashMap.newKeySet();
@@ -445,6 +445,7 @@ final class SubtitleTranslator {
             return;
         }
         LanguageIdentification.getClient().identifyLanguage(lines)
+                .addOnFailureListener(e -> Utils.log("langid fail " + e))
                 .addOnSuccessListener(tag -> {
                     final String language = "und".equals(tag) ? null : TranslateLanguage.fromLanguageTag(tag);
                     if (language == null) {
