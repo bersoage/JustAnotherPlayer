@@ -8,6 +8,16 @@ Basado en [Just (Video) Player](https://github.com/moneytoo/Player), de Marcel D
 
 > Creado por **@Sr.BernS - Bernardo Soage - Corrientes Argentina**
 
+## 🤝 Mejor con FlareBelt
+
+Just es el reproductor recomendado de **[FlareBelt](https://github.com/bersoage/FlareBelt)**, la biblioteca de videos del mismo autor. Juntos:
+
+- **Se instala solo:** FlareBelt baja Just y lo mantiene actualizado, sin buscar APKs.
+- **Abre y sigue:** elegís la peli o el capítulo en FlareBelt y Just arranca con el título y desde donde lo dejaste.
+- **Avisa qué viste:** al salir, Just le dice a FlareBelt hasta dónde llegaste. Lo marca como visto, lo pone en «Seguir viendo» y lo sincroniza con **Simkl**.
+- **Videos de la red:** lo que está en la PC o el NAS (SMB) llega a Just por FlareBelt, con búfer grande para archivos pesados.
+- **Subtítulos traducidos:** si el video trae subtítulos en otro idioma, Just los traduce solo a tu idioma, sin bajar nada.
+
 ## 🆕 Novedades (lo que no tiene ningún otro reproductor)
 
 ### 🔊 Panel de sonido (quinto botón de la barra)
@@ -34,6 +44,8 @@ Al volver a un video, retoma su pista de audio, subtítulo, modo de pantalla, ve
 
 ### 💬 Subtítulos
 Sincronía de subtítulos flotante sobre el video (±10 s) y lectura correcta de archivos en ANSI (acentos y ñ), con opción manual en ajustes.
+
+**Traducción automática** de los subtítulos incorporados al idioma que elijas (con Google ML Kit, sin conexión una vez bajado el idioma), con la opción de ver el original en chiquito abajo. Todo desde el menú propio del botón de subtítulos: pistas, «Ninguno», traducir y mostrar el original.
 
 ### 📡 Búfer de red y actualizaciones
 Búfer Normal / Grande / Máximo para archivos pesados por red, con los segundos cargados en el panel de sonido. La app avisa cuando hay una beta nueva y la baja desde GitHub (siempre con tu confirmación).

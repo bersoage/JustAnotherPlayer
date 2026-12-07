@@ -33,6 +33,7 @@ import android.media.audiofx.LoudnessEnhancer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.os.Parcelable;
 import android.provider.DocumentsContract;
 import android.provider.Settings;
@@ -182,6 +183,8 @@ public class PlayerActivity extends Activity {
     /** Going to Just's settings: keep the player instead of rebuilding it on return. */
     private boolean keepPlayer;
     private boolean resumeAfterSettings;
+    /** When the automatic subtitle choice ran for this video (a detected language may redo it, briefly). */
+    private long autoSubsAt;
     private ImageButton exoPlayPause;
     private ProgressBar loadingProgressBar;
     private PlayerControlView controlView;
@@ -267,6 +270,15 @@ public class PlayerActivity extends Activity {
 
         // Subtitle translation: bring the language pack in quietly, so it's ready for the first video.
         SubtitleTranslator.prepare(this);
+        // Weak: the translator is static and must not keep a closed player screen alive.
+        final java.lang.ref.WeakReference<PlayerActivity> self = new java.lang.ref.WeakReference<>(this);
+        SubtitleTranslator.onDetected = () -> {
+            final PlayerActivity activity = self.get();
+            if (activity != null && activity.player != null
+                    && SystemClock.elapsedRealtime() - activity.autoSubsAt < 30_000) {
+                activity.autoTranslateSubtitles(false);
+            }
+        };
 
         // Look for a newer beta a few seconds after opening (silent when there is nothing new).
         getWindow().getDecorView().postDelayed(() -> {
@@ -1920,6 +1932,7 @@ public class PlayerActivity extends Activity {
                     if (!apiAccess) {
                         setSelectedTracks(mPrefs.subtitleTrackId, mPrefs.audioTrackId);
                     }
+                    autoSubsAt = SystemClock.elapsedRealtime();
                     autoTranslateSubtitles(false);
                 }
             } else if (state == Player.STATE_ENDED) {

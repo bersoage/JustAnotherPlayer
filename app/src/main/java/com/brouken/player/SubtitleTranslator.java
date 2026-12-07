@@ -24,6 +24,7 @@ import androidx.media3.extractor.text.SubtitleParser;
 
 import com.google.android.gms.tasks.Task;
 import com.google.mlkit.common.model.DownloadConditions;
+import com.google.mlkit.nl.languageid.LanguageIdentification;
 import com.google.mlkit.nl.translate.TranslateLanguage;
 import com.google.mlkit.nl.translate.Translation;
 import com.google.mlkit.nl.translate.Translator;
@@ -36,6 +37,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
@@ -63,12 +65,23 @@ final class SubtitleTranslator {
     static volatile String target = TranslateLanguage.SPANISH;
     /** Source language of the subtitle track on screen when it is being translated, else null. */
     static volatile String activeSource = null;
+    /** The subtitle track on screen, to redo the choice once its language is detected. */
+    private static volatile Format activeFormat = null;
+
+    // Tracks with no language in the file: guessed from their first lines (ML Kit Language ID).
+    private static final int DETECT_CHARS = 300;
+    private static final int DETECT_MAX_CUES = 12;
+    private static final Map<String, String> detected = new ConcurrentHashMap<>();
+    private static final Map<String, StringBuilder> sample = new ConcurrentHashMap<>();
+    private static final Set<String> detecting = ConcurrentHashMap.newKeySet();
     /** The device can't run the translator (x86 emulators: its native part isn't in the APK). */
     private static volatile boolean unavailable = false;
 
     private static final Handler main = new Handler(Looper.getMainLooper());
     /** Re-sends the line on screen through the newest player's output (main thread). */
     private static volatile Runnable refresher;
+    /** Called (main thread) when a track's language was just detected, to pick subtitles again. */
+    static volatile Runnable onDetected;
     private static final LruCache<String, String> cache = new LruCache<>(5000);
     private static final Set<String> pending = new HashSet<>();
     private static final Map<String, Translator> translators = new HashMap<>();
@@ -120,7 +133,31 @@ final class SubtitleTranslator {
     /** ML Kit language of a track, from the language written in the file; null if unknown or unsupported. */
     @Nullable
     static String languageOf(@Nullable final Format format) {
-        if (format == null || format.language == null) {
+        if (format == null) {
+            return null;
+        }
+        final String written = writtenLanguage(format);
+        return written != null ? written : detected.get(trackKey(format));
+    }
+
+    /** True if the language of this track was guessed, not written in the file. */
+    static boolean isDetected(@Nullable final Format format) {
+        return format != null && writtenLanguage(format) == null && detected.containsKey(trackKey(format));
+    }
+
+    /** Same track before and after Media3 turns it into cues (ids may get a "period:" prefix). */
+    private static String trackKey(final Format format) {
+        String id = format.id == null ? "" : format.id;
+        final int colon = id.lastIndexOf(':');
+        if (colon >= 0) {
+            id = id.substring(colon + 1);
+        }
+        return VideoMemory.currentUri + "|" + id + "|" + format.label;
+    }
+
+    @Nullable
+    private static String writtenLanguage(final Format format) {
+        if (format.language == null) {
             return null;
         }
         String tag = format.language;
@@ -172,6 +209,7 @@ final class SubtitleTranslator {
 
     /** The subtitle track on screen changed (null: none). */
     static void setActive(@Nullable final Format format) {
+        activeFormat = format;
         activeSource = translates(format) ? languageOf(format) : null;
         if (activeSource != null) {
             ensureReadySafe(activeSource, target);
@@ -349,13 +387,16 @@ final class SubtitleTranslator {
             @Override
             public SubtitleParser create(Format format) {
                 final SubtitleParser parser = real.create(format);
-                final String language = languageOf(format);
+                final boolean unlabeled = writtenLanguage(format) == null && !isBitmap(format);
                 return new SubtitleParser() {
                     @Override
                     public void parse(byte[] data, int offset, int length, OutputOptions outputOptions,
                                       Consumer<CuesWithTiming> output) {
                         parser.parse(data, offset, length, outputOptions, cues -> {
-                            prefetch(language, cues);
+                            if (unlabeled) {
+                                collect(format, cues);
+                            }
+                            prefetch(languageOf(format), cues);
                             output.accept(cues);
                         });
                     }
@@ -372,6 +413,54 @@ final class SubtitleTranslator {
                 };
             }
         };
+    }
+
+    /** Gathers the first lines of a track with no language and guesses it once there's enough. */
+    private static void collect(final Format format, final CuesWithTiming cues) {
+        final String key = trackKey(format);
+        if (detected.containsKey(key) || detecting.contains(key)) {
+            return;
+        }
+        final StringBuilder text = sample.computeIfAbsent(key, k -> new StringBuilder());
+        synchronized (text) {
+            for (Cue cue : cues.cues) {
+                if (cue.text != null) {
+                    text.append(cue.text.toString().replace('\n', ' ')).append(' ');
+                }
+            }
+            text.append('\u0000'); // one mark per cue, to stop after a few if they're short
+            int marks = 0;
+            for (int i = 0; i < text.length(); i++) {
+                if (text.charAt(i) == '\u0000') marks++;
+            }
+            if (text.length() - marks < DETECT_CHARS && marks < DETECT_MAX_CUES) {
+                return;
+            }
+            if (!detecting.add(key)) {
+                return;
+            }
+        }
+        final String lines = sample.remove(key).toString().replace("\u0000", "").trim();
+        if (lines.isEmpty()) {
+            return;
+        }
+        LanguageIdentification.getClient().identifyLanguage(lines)
+                .addOnSuccessListener(tag -> {
+                    final String language = "und".equals(tag) ? null : TranslateLanguage.fromLanguageTag(tag);
+                    if (language == null) {
+                        return; // stays unknown; detecting keeps it from trying again
+                    }
+                    detected.put(key, language);
+                    final Runnable picker = onDetected;
+                    if (picker != null) {
+                        picker.run();
+                    }
+                    final Format on = activeFormat;
+                    if (on != null && key.equals(trackKey(on))) {
+                        setActive(on);
+                        refresh();
+                    }
+                });
     }
 
     private static void prefetch(@Nullable final String language, final CuesWithTiming cues) {

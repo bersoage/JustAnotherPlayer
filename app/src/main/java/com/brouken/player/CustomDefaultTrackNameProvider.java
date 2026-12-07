@@ -34,6 +34,10 @@ class CustomDefaultTrackNameProvider extends DefaultTrackNameProvider {
                 trackName += " - " + format.label;
             }
         }
+        if (SubtitleTranslator.isDetected(format)) {
+            trackName += " (" + resources.getString(R.string.subtitle_detected,
+                    SubtitleTranslator.displayName(SubtitleTranslator.languageOf(format)).toLowerCase()) + ")";
+        }
         if (format.sampleMimeType != null && (MimeTypes.isText(format.sampleMimeType)
                 || MimeTypes.APPLICATION_MEDIA3_CUES.equals(format.sampleMimeType))
                 && SubtitleTranslator.translates(format)) {

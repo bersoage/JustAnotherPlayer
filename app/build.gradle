@@ -99,7 +99,8 @@ android {
         jniLibs {
             // The translator brings ~16 MB of native code per processor type. TVs and phones are ARM:
             // leave it out of the x86 builds (emulators), where translation just stays off.
-            excludes += ['lib/x86/libtranslate_jni.so', 'lib/x86_64/libtranslate_jni.so']
+            excludes += ['lib/x86/libtranslate_jni.so', 'lib/x86_64/libtranslate_jni.so',
+                         'lib/x86/liblanguage_id_l2c_jni.so', 'lib/x86_64/liblanguage_id_l2c_jni.so']
             // Compressed inside the APK: the download is about half the size.
             useLegacyPackaging = true
         }
@@ -143,6 +144,8 @@ dependencies {
     implementation 'com.sigpwned:chardet4j:78.1.0'
     // Subtitle translation on the device (language packs download by themselves when needed).
     implementation 'com.google.mlkit:translate:17.0.3'
+    // Language of subtitle tracks that don't say it (model inside the APK, nothing to download).
+    implementation 'com.google.mlkit:language-id:17.0.6'
     implementation project(path: ':doubletapplayerview')
     implementation project(path: ':android-file-chooser')
     implementation fileTree(dir: "libs", include: ["lib-*.aar"])
