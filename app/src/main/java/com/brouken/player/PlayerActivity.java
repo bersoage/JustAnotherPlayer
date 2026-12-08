@@ -33,6 +33,7 @@ import android.media.audiofx.LoudnessEnhancer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.os.Parcelable;
 import android.provider.DocumentsContract;
 import android.provider.Settings;
@@ -195,6 +196,15 @@ public class PlayerActivity extends Activity {
     private boolean play;
     private CustomDefaultTrackNameProvider trackNames;
     private float subtitlesScale;
+    // Height (steps of 4% of the screen from the bottom) and size (steps of 10%) set in the subtitle menu.
+    private static final String PREF_SUB_POSITION = "subtitlePosition";
+    private static final String PREF_SUB_SIZE = "subtitleSize";
+    private static final int SUB_POSITION_MAX = 12;
+    private static final int SUB_SIZE_MIN = 50;
+    private static final int SUB_SIZE_MAX = 250;
+    private int subPosition = 1;
+    private int subSize = 100;
+    private boolean subPreviewing;
     private boolean isScrubbing;
     private boolean scrubbingNoticeable;
     private long scrubbingStart;
@@ -662,7 +672,7 @@ public class PlayerActivity extends Activity {
             trackNames = new CustomDefaultTrackNameProvider(getResources());
         }
         exoSubtitle.setOnClickListener(v -> SubtitleMenu.show(this, player, v, trackNames,
-                () -> autoTranslateSubtitles(true)));
+                () -> autoTranslateSubtitles(true), subtitleTuning));
 
         exoSubtitle.setOnLongClickListener(v -> {
             enableRotation();
@@ -2250,13 +2260,13 @@ public class PlayerActivity extends Activity {
         if (subtitleView != null) {
             final float size;
             if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                size = SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * subtitlesScale;
+                size = SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * subtitlesScale * subSize / 100f;
             } else {
                 DisplayMetrics metrics = getResources().getDisplayMetrics();
                 float ratio = ((float)metrics.heightPixels / (float)metrics.widthPixels);
                 if (ratio < 1)
                     ratio = 1 / ratio;
-                size = SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * subtitlesScale / ratio;
+                size = SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * subtitlesScale * subSize / 100f / ratio;
             }
 
             subtitleView.setFractionalTextSize(size);
@@ -2342,6 +2352,62 @@ public class PlayerActivity extends Activity {
         updateButtonRotation();
         updateBarForOrientation(newConfig.orientation);
     }
+
+    /** Bottom padding of the subtitles: step 1 is about where Just always had them. */
+    private float subPositionFraction() {
+        return subPosition == 0 ? 0f : subPosition * 0.04f - 0.005f;
+    }
+
+    private final SubtitleMenu.Tuning subtitleTuning = new SubtitleMenu.Tuning() {
+        @Override
+        public String positionLabel() {
+            return getString(R.string.subtitle_menu_position, subPosition);
+        }
+
+        @Override
+        public String sizeLabel() {
+            return getString(R.string.subtitle_menu_size, subSize);
+        }
+
+        @Override
+        public void position(int delta) {
+            subPosition = Math.max(0, Math.min(SUB_POSITION_MAX, subPosition + delta));
+            PreferenceManager.getDefaultSharedPreferences(PlayerActivity.this).edit()
+                    .putInt(PREF_SUB_POSITION, subPosition).apply();
+            final SubtitleView subtitleView = playerView.getSubtitleView();
+            if (subtitleView != null) {
+                subtitleView.setBottomPaddingFraction(subPositionFraction());
+            }
+        }
+
+        @Override
+        public void size(int delta) {
+            subSize = Math.max(SUB_SIZE_MIN, Math.min(SUB_SIZE_MAX, subSize + delta * 10));
+            PreferenceManager.getDefaultSharedPreferences(PlayerActivity.this).edit()
+                    .putInt(PREF_SUB_SIZE, subSize).apply();
+            setSubtitleTextSize();
+        }
+
+        @Override
+        public void preview(boolean on) {
+            final SubtitleView subtitleView = playerView.getSubtitleView();
+            if (subtitleView == null || player == null) {
+                return;
+            }
+            if (on) {
+                if (!subPreviewing && player.getCurrentCues().cues.isEmpty()) {
+                    subPreviewing = true;
+                    final List<androidx.media3.common.text.Cue> sample = new ArrayList<>();
+                    sample.add(new androidx.media3.common.text.Cue.Builder()
+                            .setText(getString(R.string.subtitle_sample)).build());
+                    subtitleView.setCues(sample);
+                }
+            } else if (subPreviewing) {
+                subPreviewing = false;
+                subtitleView.setCues(player.getCurrentCues().cues);
+            }
+        }
+    };
 
     /** Portrait: subtitles, audio track and "⋮"; landscape and TV: every button on the bar. */
     private void updateBarForOrientation(final int orientation) {
@@ -2442,7 +2508,10 @@ public class PlayerActivity extends Activity {
                             mPrefs.subtitleStyleBold ? Typeface.BOLD : Typeface.NORMAL));
             subtitleView.setStyle(captionStyle);
             subtitleView.setApplyEmbeddedStyles(mPrefs.subtitleStyleEmbedded);
-            subtitleView.setBottomPaddingFraction(SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION * 2f / 3f);
+            final android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+            subPosition = prefs.getInt(PREF_SUB_POSITION, 1);
+            subSize = prefs.getInt(PREF_SUB_SIZE, 100);
+            subtitleView.setBottomPaddingFraction(subPositionFraction());
         }
         setSubtitleTextSize();
     }

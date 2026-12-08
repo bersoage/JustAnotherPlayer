@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.preference.PreferenceManager;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -35,6 +36,20 @@ import java.util.List;
  */
 final class SubtitleMenu {
 
+    /** Height and size of the subtitles, adjusted from the menu with a sample on screen. */
+    interface Tuning {
+        String positionLabel();
+
+        String sizeLabel();
+
+        void position(int delta);
+
+        void size(int delta);
+
+        /** Show (true) or take away (false) the sample text, if no real line is on screen. */
+        void preview(boolean on);
+    }
+
     /** The subtitles were picked by hand in this video: a late language detection must not change them. */
     static boolean userChose;
 
@@ -46,7 +61,8 @@ final class SubtitleMenu {
      *                      so the activity can pick a track by itself.
      */
     static void show(final Context context, final Player player, final View anchor,
-                     final CustomDefaultTrackNameProvider names, final Runnable onTranslateOn) {
+                     final CustomDefaultTrackNameProvider names, final Runnable onTranslateOn,
+                     final Tuning tuning) {
         if (player == null) {
             return;
         }
@@ -81,6 +97,29 @@ final class SubtitleMenu {
         final CheckBox original = checkBox(context, accent, density);
         column.addView(translate);
         column.addView(original);
+
+        // Height and size: "−  Height: 3  +". Left/right moves between − and + with the remote.
+        final View divider2 = new View(context);
+        divider2.setBackgroundColor(0x40FFFFFF);
+        column.addView(divider2, new LinearLayout.LayoutParams(dividerParams));
+        final List<View> tuningViews = new ArrayList<>();
+        final TextView positionLabel = new TextView(context);
+        final TextView sizeLabel = new TextView(context);
+        column.addView(tuningRow(context, density, positionLabel, tuningViews, delta -> {
+            tuning.position(delta);
+            positionLabel.setText(tuning.positionLabel());
+            tuning.preview(true);
+        }));
+        column.addView(tuningRow(context, density, sizeLabel, tuningViews, delta -> {
+            tuning.size(delta);
+            sizeLabel.setText(tuning.sizeLabel());
+            tuning.preview(true);
+        }));
+        positionLabel.setText(tuning.positionLabel());
+        sizeLabel.setText(tuning.sizeLabel());
+        // The sample is up while the focus is on these buttons.
+        scroll.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) ->
+                tuning.preview(newFocus != null && tuningViews.contains(newFocus)));
 
         final AlertDialog dialog = new AlertDialog.Builder(context).setView(scroll).create();
 
@@ -185,7 +224,18 @@ final class SubtitleMenu {
                 focusTarget[0].requestFocus();
             }
         });
-        dialog.setOnDismissListener(d -> anchor.requestFocus());
+        // Paused while the menu is open, so nothing is missed while adjusting.
+        final boolean wasPlaying = player.isPlaying();
+        if (wasPlaying) {
+            player.pause();
+        }
+        dialog.setOnDismissListener(d -> {
+            tuning.preview(false);
+            if (wasPlaying) {
+                player.play();
+            }
+            anchor.requestFocus();
+        });
         dialog.show();
 
         final Window w = dialog.getWindow();
@@ -211,6 +261,45 @@ final class SubtitleMenu {
             }
         }
         return null;
+    }
+
+    private static View tuningRow(final Context context, final float density, final TextView label,
+                                  final List<View> tuningViews, final java.util.function.IntConsumer change) {
+        final LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView minus = stepButton(context, density, "\u2212");
+        final TextView plus = stepButton(context, density, "+");
+        minus.setOnClickListener(v -> change.accept(-1));
+        plus.setOnClickListener(v -> change.accept(1));
+        label.setTextColor(Color.WHITE);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        label.setGravity(Gravity.CENTER);
+        row.addView(minus);
+        row.addView(label, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        row.addView(plus);
+        tuningViews.add(minus);
+        tuningViews.add(plus);
+        return row;
+    }
+
+    private static TextView stepButton(final Context context, final float density, final String text) {
+        final TextView button = new TextView(context);
+        button.setText(text);
+        button.setTextColor(Color.WHITE);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        button.setGravity(Gravity.CENTER);
+        final int size = Math.round(44 * density);
+        button.setMinWidth(size);
+        button.setMinHeight(size);
+        button.setFocusable(true);
+        button.setClickable(true);
+        final StateListDrawable background = new StateListDrawable();
+        background.addState(new int[]{android.R.attr.state_focused}, new ColorDrawable(0x55FFFFFF));
+        background.addState(new int[]{android.R.attr.state_pressed}, new ColorDrawable(0x55FFFFFF));
+        background.addState(new int[]{}, new ColorDrawable(Color.TRANSPARENT));
+        button.setBackground(background);
+        return button;
     }
 
     private static RadioButton radio(final Context context, final ColorStateList accent, final float density) {

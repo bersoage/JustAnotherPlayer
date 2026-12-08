@@ -124,4 +124,7 @@
     <string name="subtitle_menu_translate">Traducir al %1$s</string>
     <string name="button_more">Más</string>
     <string name="subtitle_detected">detectado</string>
+    <string name="subtitle_menu_position">Altura: %d</string>
+    <string name="subtitle_menu_size">Tamaño: %d%%</string>
+    <string name="subtitle_sample">Así se ven los subtítulos.\nSegunda línea de ejemplo.</string>
 </resources>
