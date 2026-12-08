@@ -234,7 +234,9 @@ final class SubtitleMenu {
             if (wasPlaying) {
                 player.play();
             }
+            // After the bar redraws (the controller may grab the focus first).
             anchor.requestFocus();
+            anchor.postDelayed(anchor::requestFocus, 150);
         });
         dialog.show();
 
