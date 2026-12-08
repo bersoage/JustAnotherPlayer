@@ -127,4 +127,5 @@
     <string name="subtitle_menu_position">Altura: %d</string>
     <string name="subtitle_menu_size">Tamaño: %d%%</string>
     <string name="subtitle_sample">Así se ven los subtítulos.\nSegunda línea de ejemplo.</string>
+    <string name="stall_rescue">Se trabó: reconectando…</string>
 </resources>

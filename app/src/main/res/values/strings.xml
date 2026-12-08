@@ -130,4 +130,5 @@
     <string name="subtitle_menu_position">Height: %d</string>
     <string name="subtitle_menu_size">Size: %d%%</string>
     <string name="subtitle_sample">This is how subtitles look.\nSecond sample line.</string>
+    <string name="stall_rescue">Playback got stuck: reconnecting…</string>
 </resources>

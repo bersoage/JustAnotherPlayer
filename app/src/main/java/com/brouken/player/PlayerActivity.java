@@ -1722,6 +1722,7 @@ public class PlayerActivity extends Activity {
         @Override
         public void run() {
             updateBufferIndicator();
+            checkStall();
             if (player != null) {
                 playerView.postDelayed(this, 1000);
             }
@@ -1757,6 +1758,51 @@ public class PlayerActivity extends Activity {
         } else {
             t.setTextColor(0xFFFFFFFF);
         }
+    }
+
+    // Stall rescue: it should be playing, but neither the position nor what's loaded moved for a while
+    // (a network read that hangs forever, or a decoder stuck after a seek). Same as leaving and coming
+    // back, done by itself: rebuild the player at the same spot. At most 3 times in 2 minutes.
+    private static final long STALL_MS = 15_000;
+    private long stallPosition = -1;
+    private long stallBuffered = -1;
+    private long stallSince;
+    private int stallRescues;
+    private long lastRescueAt;
+
+    private void checkStall() {
+        if (player == null || !haveMedia || !player.getPlayWhenReady()
+                || player.getPlaybackSuppressionReason() != Player.PLAYBACK_SUPPRESSION_REASON_NONE
+                || (player.getPlaybackState() != Player.STATE_BUFFERING
+                    && player.getPlaybackState() != Player.STATE_READY)) {
+            stallSince = 0;
+            return;
+        }
+        final long position = player.getCurrentPosition();
+        final long buffered = player.getBufferedPosition();
+        final long now = android.os.SystemClock.elapsedRealtime();
+        if (stallSince == 0 || position != stallPosition || buffered != stallBuffered) {
+            stallPosition = position;
+            stallBuffered = buffered;
+            stallSince = now;
+            return;
+        }
+        if (now - stallSince < STALL_MS) {
+            return;
+        }
+        if (now - lastRescueAt > 120_000) {
+            stallRescues = 0;
+        }
+        stallSince = 0;
+        if (stallRescues >= 3) {
+            return;
+        }
+        stallRescues++;
+        lastRescueAt = now;
+        Utils.log("stall: rebuilding the player at " + position + " ms");
+        Toast.makeText(this, R.string.stall_rescue, Toast.LENGTH_SHORT).show();
+        restorePlayState = true;
+        restartPlayer();
     }
 
     void restartPlayer() {
