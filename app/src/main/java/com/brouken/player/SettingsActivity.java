@@ -74,6 +74,37 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     public static class SettingsFragment extends PreferenceFragmentCompat {
+
+        /**
+         * ☕ Invitame un cafecito: con navegador, Cafecito y PayPal abren el link; en la tele (o sin navegador) van
+         * además los QR, para escanearlos con el celu. Sin navegador, solo los QR.
+         */
+        private void setupCafecito() {
+            android.content.Context ctx = requireContext();
+            boolean browser = false;
+            try {
+                browser = ctx.getPackageManager().resolveActivity(
+                        new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://cafecito.app")),
+                        android.content.pm.PackageManager.MATCH_DEFAULT_ONLY) != null;
+            } catch (Exception ignored) {
+            }
+            boolean tv = Utils.isTvBox(ctx);
+            String[][] links = {{"cafe_cafecito", "https://cafecito.app/bersoage"}, {"cafe_paypal", "https://paypal.me/bersoage"}};
+            for (String[] l : links) {
+                Preference p = findPreference(l[0]);
+                if (p == null) continue;
+                p.setVisible(browser);
+                p.setOnPreferenceClickListener(pref -> {
+                    try {
+                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(l[1])));
+                    } catch (Exception ignored) {
+                    }
+                    return true;
+                });
+            }
+            Preference qr = findPreference("cafe_qr");
+            if (qr != null) qr.setVisible(tv || !browser);
+        }
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             setPreferencesFromResource(R.xml.root_preferences, rootKey);
@@ -86,6 +117,8 @@ public class SettingsActivity extends AppCompatActivity {
                 } catch (Exception ignored) {
                 }
             }
+
+            setupCafecito();
 
             Preference preferenceUpdate = findPreference("check_update");
             if (preferenceUpdate != null) {

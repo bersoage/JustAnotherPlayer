@@ -155,4 +155,30 @@
 
     </PreferenceCategory>
 
+    <!-- ☕ Invitame un cafecito (2026-12-09): solo acá, sin avisos ni recordatorios (REGLAS.md, regla 6). -->
+    <PreferenceCategory
+        app:key="cafecito"
+        app:title="@string/pref_cafe_header">
+
+        <Preference
+            app:key="cafe_text"
+            app:selectable="false"
+            app:summary="@string/pref_cafe_text" />
+
+        <Preference
+            app:key="cafe_cafecito"
+            app:title="Cafecito"
+            app:summary="@string/pref_cafe_cafecito" />
+
+        <Preference
+            app:key="cafe_paypal"
+            app:title="PayPal"
+            app:summary="@string/pref_cafe_paypal" />
+
+        <com.brouken.player.CafeQrPreference
+            app:key="cafe_qr"
+            app:layout="@layout/pref_cafe_qr" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>

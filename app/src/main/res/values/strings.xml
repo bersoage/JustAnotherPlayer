@@ -131,4 +131,9 @@
     <string name="subtitle_menu_size">Size: %d%%</string>
     <string name="subtitle_sample">This is how subtitles look.\nSecond sample line.</string>
     <string name="stall_rescue">Playback got stuck: reconnecting…</string>
+    <string name="pref_cafe_header">☕ Buy me a coffee</string>
+    <string name="pref_cafe_text">JustAnotherPlayer is free and ad-free. If you find it useful, you can buy me a coffee.</string>
+    <string name="pref_cafe_cafecito">Argentina, with Mercado Pago</string>
+    <string name="pref_cafe_paypal">Rest of the world, with a card</string>
+    <string name="pref_cafe_scan">Or scan with your phone:</string>
 </resources>
