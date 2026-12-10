@@ -2836,11 +2836,8 @@ public class PlayerActivity extends Activity {
             Utils.setButtonEnabled(this, buttonPiP, enable);
         }
         Utils.setButtonEnabled(this, buttonAspectRatio, enable);
-        if (isTvBox) {
-            Utils.setButtonEnabled(this, exoSettings, true);
-        } else {
-            Utils.setButtonEnabled(this, exoSettings, enable);
-        }
+        // Ajustes siempre disponible, haya video o no (Ber, 2026-12-10).
+        Utils.setButtonEnabled(this, exoSettings, true);
     }
 
     private void scaleStart() {

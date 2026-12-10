@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#FF4F5965" android:pathData="M52,200 H228 Q264,200 264,236 V388 Q264,424 228,424 H124 L68,476 V424 H52 Q16,424 16,388 V236 Q16,200 52,200 Z"/>
+    <path android:fillColor="#FF3681C9" android:pathData="M284,88 H460 Q496,88 496,124 V276 Q496,312 460,312 H448 V364 L396,312 H284 Q248,312 248,276 V124 Q248,88 284,88 Z"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M136,250 V268"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M78,286 H194"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M172,294 Q150,352 84,392"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M100,294 Q124,352 190,392"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="24" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M322,264 L372,136 L422,264"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="24" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M340,222 H404"/>
+    <path android:strokeColor="#FF3681C9" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M216,96 Q112,72 70,148"/>
+    <path android:fillColor="#FF3681C9" android:pathData="M50,182 L88,160 L50,140 Z"/>
+    <path android:strokeColor="#FF4F5965" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M300,456 Q404,476 444,384"/>
+    <path android:fillColor="#FF4F5965" android:pathData="M462,350 L424,372 L462,392 Z"/>
+</vector>

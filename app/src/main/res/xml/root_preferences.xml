@@ -6,6 +6,8 @@
         <ListPreference
             app:key="appLanguage"
             android:defaultValue=""
+            app:icon="@drawable/ic_language"
+            app:dialogIcon="@drawable/ic_language"
             app:title="@string/pref_language"
             app:useSimpleSummaryProvider="true" />
 
