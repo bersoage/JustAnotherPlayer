@@ -136,4 +136,7 @@
     <string name="pref_cafe_cafecito">From Argentina, with Mercado Pago</string>
     <string name="pref_cafe_paypal">From any country, with a card or PayPal account</string>
     <string name="pref_cafe_scan">Or scan with your phone:</string>
+    <string name="pref_language">Language</string>
+    <string name="pref_language_system">System language</string>
+    <string name="pref_translation_help">Found a translation mistake? Tell us on GitHub</string>
 </resources>

@@ -907,4 +907,23 @@ class Utils {
             return false;
         }
     }
+
+    /** Idioma elegido en Ajustes (2026-12-10): "" = el del sistema; si no, una etiqueta como "pt-BR". */
+    public static final String[] APP_LANGUAGES = {"", "en", "es", "pt-BR", "zh-CN", "ja", "ko", "de", "fr", "it", "ru", "tr", "id", "hi"};
+    public static final String[] APP_LANGUAGE_NAMES = {null, "English", "Español", "Português (Brasil)", "简体中文", "日本語", "한국어",
+            "Deutsch", "Français", "Italiano", "Русский", "Türkçe", "Bahasa Indonesia", "हिन्दी"};
+
+    public static android.content.Context withAppLanguage(android.content.Context base) {
+        try {
+            String tag = androidx.preference.PreferenceManager.getDefaultSharedPreferences(base).getString("appLanguage", "");
+            if (tag == null || tag.isEmpty()) return base;
+            java.util.Locale locale = java.util.Locale.forLanguageTag(tag);
+            java.util.Locale.setDefault(locale);
+            android.content.res.Configuration conf = new android.content.res.Configuration(base.getResources().getConfiguration());
+            conf.setLocale(locale);
+            return base.createConfigurationContext(conf);
+        } catch (Exception e) {
+            return base;
+        }
+    }
 }

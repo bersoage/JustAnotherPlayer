@@ -4,6 +4,12 @@
     <PreferenceCategory app:title="@string/pref_general_header">
 
         <ListPreference
+            app:key="appLanguage"
+            android:defaultValue=""
+            app:title="@string/pref_language"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
             app:defaultValue="auto"
             app:entries="@array/file_access_entries"
             app:entryValues="@array/file_access_values"
@@ -152,6 +158,10 @@
         <Preference
             app:title="@string/pref_about_based_on"
             app:summary="@string/pref_about_based_on_summary" />
+
+        <Preference
+            app:key="translation_help"
+            app:title="@string/pref_translation_help" />
 
     </PreferenceCategory>
 

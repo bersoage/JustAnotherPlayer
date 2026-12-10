@@ -248,6 +248,11 @@ public class PlayerActivity extends Activity {
         }
     };
 
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Utils.withAppLanguage(base));
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.O)
     @Override
     protected void onCreate(Bundle savedInstanceState) {

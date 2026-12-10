@@ -35,6 +35,11 @@ public class MediaStoreChooserActivity extends Activity {
     boolean subtitles;
     String title;
 
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Utils.withAppLanguage(base));
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.R)
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {

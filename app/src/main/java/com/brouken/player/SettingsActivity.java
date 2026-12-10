@@ -29,6 +29,11 @@ public class SettingsActivity extends AppCompatActivity {
     static RecyclerView recyclerView;
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Utils.withAppLanguage(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
 
         if (Build.VERSION.SDK_INT >= 29) {
@@ -105,6 +110,31 @@ public class SettingsActivity extends AppCompatActivity {
             Preference qr = findPreference("cafe_qr");
             if (qr != null) qr.setVisible(tv || !browser);
         }
+        /** Idioma de la app (2026-12-10): el del sistema o uno de los 13; al cambiarlo se rearma la pantalla. */
+        private void setupLanguage() {
+            ListPreference lang = findPreference("appLanguage");
+            if (lang != null) {
+                String[] names = Utils.APP_LANGUAGE_NAMES.clone();
+                names[0] = getString(R.string.pref_language_system);
+                lang.setEntries(names);
+                lang.setEntryValues(Utils.APP_LANGUAGES);
+                lang.setOnPreferenceChangeListener((pref, value) -> {
+                    lang.setValue((String) value);
+                    requireActivity().recreate();
+                    return false;
+                });
+            }
+            Preference help = findPreference("translation_help");
+            if (help != null) help.setOnPreferenceClickListener(pref -> {
+                try {
+                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://github.com/bersoage/JustAnotherPlayer/issues")));
+                } catch (Exception ignored) {
+                }
+                return true;
+            });
+        }
+
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             setPreferencesFromResource(R.xml.root_preferences, rootKey);
@@ -119,6 +149,7 @@ public class SettingsActivity extends AppCompatActivity {
             }
 
             setupCafecito();
+            setupLanguage();
 
             Preference preferenceUpdate = findPreference("check_update");
             if (preferenceUpdate != null) {

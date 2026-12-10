@@ -23,4 +23,7 @@
     <locale android:name="uk"/>
     <locale android:name="vi"/>
     <locale android:name="zh-rCN"/>
+    <locale android:name="en" />
+    <locale android:name="ko" />
+    <locale android:name="hi" />
 </locale-config>
