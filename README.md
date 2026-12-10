@@ -18,7 +18,7 @@ Just is the recommended player of **[FlareBelt](https://github.com/bersoage/Flar
 - **Open and resume:** pick a movie or episode in FlareBelt and Just starts with the title, right where you left off.
 - **Reports what you watched:** when you exit, Just tells FlareBelt how far you got. It marks it as watched, adds it to «Continue watching» and syncs it with **Simkl**.
 - **Network videos:** files on your PC or NAS (SMB) reach Just through FlareBelt, with a large buffer for heavy files.
-- **Translated subtitles:** if a video has subtitles in another language, Just translates them to yours, with nothing extra to download.
+- **Translated subtitles:** if a video has subtitles in another language, Just translates them to yours on the device. The first time it downloads that language once; after that it works offline.
 
 ## 🆕 What's new (things no other player has)
 

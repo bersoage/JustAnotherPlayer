@@ -18,7 +18,7 @@ Just es el reproductor recomendado de **[FlareBelt](https://github.com/bersoage/
 - **Abre y sigue:** eliges la película o el capítulo en FlareBelt y Just arranca con el título y desde donde lo dejaste.
 - **Avisa qué viste:** al salir, Just le dice a FlareBelt hasta dónde llegaste. Lo marca como visto, lo pone en «Seguir viendo» y lo sincroniza con **Simkl**.
 - **Videos de la red:** lo que está en la PC o el NAS (SMB) llega a Just por FlareBelt, con búfer grande para archivos pesados.
-- **Subtítulos traducidos:** si el video trae subtítulos en otro idioma, Just los traduce solo a tu idioma, sin descargar nada.
+- **Subtítulos traducidos:** si el video trae subtítulos en otro idioma, Just los traduce solo a tu idioma en el propio aparato. La primera vez descarga ese idioma una sola vez; después funciona sin conexión.
 
 ## 🆕 Novedades (lo que no tiene ningún otro reproductor)
 
