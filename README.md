@@ -2,108 +2,113 @@
 
 # JustAnotherPlayer
 
-**El reproductor de video para Android TV con panel de sonido propio: potenciador, balance por Bluetooth, voces, graves, agudos, eco, sincronía de audio y elección entre Dolby Vision y HDR10.**
+**English** · [Español](README.es.md)
 
-Basado en [Just (Video) Player](https://github.com/moneytoo/Player), de Marcel Dopita (moneytoo), de dominio público. Pensado primero para **Android TV**, y también anda en teléfono.
+**The Android TV video player with its own sound panel: volume booster, Bluetooth balance, dialogue boost, bass, treble, echo, audio sync, and your choice of Dolby Vision or HDR10.**
 
-> Creado por **@Sr.BernS - Bernardo Soage - Corrientes Argentina**
+Based on [Just (Video) Player](https://github.com/moneytoo/Player) by Marcel Dopita (moneytoo), public domain. Built first for **Android TV**, and it works on phones too.
 
-## 🤝 Mejor con FlareBelt
+> Made by **@Sr.BernS - Bernardo Soage - Corrientes, Argentina**
 
-Just es el reproductor recomendado de **[FlareBelt](https://github.com/bersoage/FlareBelt)**, la biblioteca de videos del mismo autor. Juntos:
+## 🤝 Better with FlareBelt
 
-- **Se instala solo:** FlareBelt baja Just y lo mantiene actualizado, sin buscar APKs.
-- **Abre y sigue:** elegís la peli o el capítulo en FlareBelt y Just arranca con el título y desde donde lo dejaste.
-- **Avisa qué viste:** al salir, Just le dice a FlareBelt hasta dónde llegaste. Lo marca como visto, lo pone en «Seguir viendo» y lo sincroniza con **Simkl**.
-- **Videos de la red:** lo que está en la PC o el NAS (SMB) llega a Just por FlareBelt, con búfer grande para archivos pesados.
-- **Subtítulos traducidos:** si el video trae subtítulos en otro idioma, Just los traduce solo a tu idioma, sin bajar nada.
+Just is the recommended player of **[FlareBelt](https://github.com/bersoage/FlareBelt)**, the video library by the same author. Together:
 
-## 🆕 Novedades (lo que no tiene ningún otro reproductor)
+- **Installs itself:** FlareBelt downloads Just and keeps it up to date, no APK hunting.
+- **Open and resume:** pick a movie or episode in FlareBelt and Just starts with the title, right where you left off.
+- **Reports what you watched:** when you exit, Just tells FlareBelt how far you got. It marks it as watched, adds it to «Continue watching» and syncs it with **Simkl**.
+- **Network videos:** files on your PC or NAS (SMB) reach Just through FlareBelt, with a large buffer for heavy files.
+- **Translated subtitles:** if a video has subtitles in another language, Just translates them to yours, with nothing extra to download.
 
-### 🔊 Panel de sonido (quinto botón de la barra)
-- **Potenciador de volumen por software:** de 0 a +12 dB.
-- **Balance izquierda / derecha:** funciona también con **auriculares y parlantes Bluetooth**, donde Android no tiene balance propio, porque lo hace el propio reproductor.
-- **Voces:** refuerza el canal central de las películas 5.1 / 7.1, que suele ser donde están los diálogos, y mezcla todo a estéreo.
-- **Estéreo siempre:** el audio se decodifica y se mezcla dentro del reproductor, sin pasar a hardware que no lo soporte.
-- **Línea de diagnóstico** para ver qué audio está llegando y confirmar que el procesamiento está activo.
+## 🆕 What's new (things no other player has)
 
-![Panel de sonido (ilustración)](docs/panel-sonido.png)
+### 🔊 Sound panel (fifth button on the bar)
+- **Software volume booster:** from 0 to +12 dB.
+- **Left / right balance:** also works with **Bluetooth headphones and speakers**, where Android has no balance of its own, because the player does it.
+- **Dialogue boost:** raises the center channel of 5.1 / 7.1 movies, where dialogue usually lives, and mixes everything down to stereo.
+- **Always stereo:** audio is decoded and mixed inside the player, never handed off to hardware that can't handle it.
+- **Diagnostic line** that shows which audio is coming in and confirms processing is on.
 
-### 🎚️ Efectos: graves, agudos y eco
-Pantalla propia, abierta desde el panel de sonido. **Graves** y **Agudos** de -12 a +12 dB, y **Eco** de 0 a 100 %, con tiempo ajustable (150 a 600 ms) y modo **rebote** que va de izquierda a derecha. Sin reverb, a propósito, para no hacer lento el procesador en videos 4K.
+![Sound panel (illustration)](docs/panel-sonido.png)
 
-![Efectos (ilustración)](docs/efectos.png)
+### 🎚️ Effects: bass, treble and echo
+Its own screen, opened from the sound panel. **Bass** and **Treble** from -12 to +12 dB, and **Echo** from 0 to 100 %, with adjustable delay (150 to 600 ms) and a **bounce** mode that sweeps left to right. No reverb, on purpose, so 4K videos don't bog down the processor.
 
-### ⏱️ Sincronía de audio flotante, de ±3000 ms
-Se ajusta como una tira flotante **sobre el video**, para ver los labios mientras corregís. Se mantiene 60 segundos y se cierra con OK. Si mantenés apretado el botón, avanza rápido.
+![Effects (illustration)](docs/efectos.png)
 
-![Sincronía (ilustración)](docs/sincronia.png)
+### ⏱️ Floating audio sync, ±3000 ms
+Adjust it on a floating strip **over the video**, so you can watch the lips while you fix it. It stays up for 60 seconds and closes with OK. Hold the button down to move faster.
 
-### 🧠 Recuerda cada video
-Al volver a un video, retoma su pista de audio, subtítulo, modo de pantalla, velocidad, sincronías, balance, voces, potenciador y efectos.
+![Sync (illustration)](docs/sincronia.png)
 
-### 💬 Subtítulos
-Sincronía de subtítulos flotante sobre el video (±10 s) y lectura correcta de archivos en ANSI (acentos y ñ), con opción manual en ajustes.
+### 🧠 Remembers every video
+When you come back to a video, it restores its audio track, subtitle, screen mode, speed, sync offsets, balance, dialogue boost, booster and effects.
 
-**Idioma detectado:** si una pista de subtítulos viene sin idioma, Just lo reconoce leyendo las primeras líneas y la muestra como «Inglés (SRT) (detectado)».
+### 💬 Subtitles
+Floating subtitle sync over the video (±10 s) and correct reading of ANSI files (accents and special characters), with a manual option in settings.
 
-**Altura y tamaño** de los subtítulos desde el mismo menú, con un texto de ejemplo y el video en pausa mientras ajustás.
+**Detected language:** if a subtitle track has no language tag, Just recognizes it from the first lines and shows it as «English (SRT) (detected)».
 
-**Traducción automática** de los subtítulos incorporados al idioma que elijas (con Google ML Kit, sin conexión una vez bajado el idioma), con la opción de ver el original en chiquito abajo. Todo desde el menú propio del botón de subtítulos: pistas, «Ninguno», traducir y mostrar el original.
+**Position and size** of subtitles from the same menu, with sample text and the video paused while you adjust.
 
-### 🎛️ Barra pensada para el control remoto
-Pista de audio y velocidad a la vista, menú de subtítulos propio y **Ajustes con un click**, que pausa el video y lo deja como estaba al volver. En el teléfono parado, la barra muestra solo Subtítulos y Pista de audio, y el resto va en el menú ⋮.
+**Automatic translation** of embedded subtitles into the language you choose (with Google ML Kit, offline once the language is downloaded), with the option to show the original in small text below. All from the subtitle button's own menu: tracks, «None», translate and show original.
 
-### 🛟 Salvavidas
-Si la reproducción queda trabada 15 segundos (pasa por red al adelantar), Just avisa y rearma el reproductor en el mismo punto, sin que tengas que salir y volver a entrar.
+### 🎛️ A bar designed for the remote
+Audio track and speed in plain sight, its own subtitle menu and **one-click Settings**, which pauses the video and leaves it as it was when you return. On a phone held upright, the bar shows only Subtitles and Audio track, and the rest goes in the ⋮ menu.
 
-### 📡 Búfer de red y actualizaciones
-Búfer Normal / Grande / Máximo para archivos pesados por red, con los segundos cargados al lado del tiempo cuando el video viene por red. La app avisa cuando hay una beta nueva y la baja desde GitHub (siempre con tu confirmación).
+### 🛟 Lifesaver
+If playback gets stuck for 15 seconds (it happens over the network when seeking), Just lets you know and rebuilds the player at the same spot, without you having to exit and come back in.
 
-### 🌈 Dolby Vision o HDR10, a elección
-Si el archivo trae ambos, elegís cuál reproducir. En HDR10 no hay parpadeo.
+### 📡 Network buffer and updates
+Normal / Large / Maximum buffer for heavy files over the network, with the seconds loaded shown next to the time when the video comes over the network. The app tells you when there's a new beta and downloads it from GitHub (always after you confirm).
 
-### 🎨 Diseño propio
-Barra de reproducción roja con punto blanco de centro rojo, íconos rediseñados, **ecualizador animado** en el botón de sonido (se mueve solo mientras reproduce), ajustes oscuros con acento rojo, y la barra se muestra **3 segundos al iniciar cada video**.
+### 🌈 Dolby Vision or HDR10, your choice
+If the file has both, you pick which one plays. No flicker in HDR10.
 
-![Barra (ilustración)](docs/barra.png)
+### 🌍 In 13 languages
+English, Spanish, Brazilian Portuguese, Simplified Chinese, Japanese, Korean, German, French, Italian, Russian, Turkish, Indonesian and Hindi. Choose it in **Settings › General › Language** (or «Same as system»). Spotted a translation mistake? Open an [issue](https://github.com/bersoage/JustAnotherPlayer/issues) with the phrase and your fix, or go to **Settings › About › Translation mistake?**.
 
-*Las imágenes de esta sección son ilustraciones del diseño.*
+### 🎨 Its own design
+Red seek bar with a white dot and red center, redesigned icons, an **animated equalizer** on the sound button (it only moves while playing), dark settings with a red accent, and the bar shows for **3 seconds at the start of every video**.
 
-## Lo que conserva de Just Player
+![Bar (illustration)](docs/barra.png)
 
-- Pistas de audio y subtítulos, control de velocidad
-- Deslizar y doble toque para adelantar/retroceder; brillo y volumen con gestos
-- Zoom con pellizco, ajuste de pantalla (ajustar / recortar), Picture in Picture
-- Ajuste automático de tasa de cuadros en Android TV
-- Formatos: audio (AC3, EAC3, DTS, TrueHD, Opus, FLAC, AAC...), video (H.264, H.265, VP9, AV1...), contenedores MP4, MKV, WebM, TS y más, y streaming DASH, HLS y RTSP
-- Sin publicidad, sin rastreo y sin permisos de más
+*The images in this section are design illustrations.*
 
-## Instalación
+## What it keeps from Just Player
 
-1. Bajá el último APK desde [**Releases → beta**](https://github.com/bersoage/JustAnotherPlayer/releases/tag/beta) o directo con este link fijo, que siempre baja la última beta: [`JustAnotherPlayer.apk`](https://github.com/bersoage/JustAnotherPlayer/releases/download/beta/JustAnotherPlayer.apk). Después, la app avisa sola cuando hay una nueva.
-2. Instalalo en el TV o teléfono. Es una app **aparte**: no pisa a Just Player.
-3. Abrí un video; el botón de sonido es el quinto de la barra.
+- Audio and subtitle tracks, speed control
+- Swipe and double-tap to seek; brightness and volume gestures
+- Pinch to zoom, screen fit (fit / crop), Picture in Picture
+- Automatic frame rate matching on Android TV
+- Formats: audio (AC3, EAC3, DTS, TrueHD, Opus, FLAC, AAC...), video (H.264, H.265, VP9, AV1...), MP4, MKV, WebM, TS containers and more, plus DASH, HLS and RTSP streaming
+- No ads, no tracking and no unnecessary permissions
 
-En Android TV es práctico pasar el APK por pendrive o con una app como Downloader.
+## Installation
 
-## Estado
+1. Download the latest APK from [**Releases → beta**](https://github.com/bersoage/JustAnotherPlayer/releases/tag/beta) or straight from this fixed link, which always gets the latest beta: [`JustAnotherPlayer.apk`](https://github.com/bersoage/JustAnotherPlayer/releases/download/beta/JustAnotherPlayer.apk). After that, the app tells you when there's a new one.
+2. Install it on your TV or phone. It's a **separate** app: it doesn't replace Just Player.
+3. Open a video; the sound button is the fifth one on the bar.
 
-Versión beta, en desarrollo. Los cambios se prueban en un TV TCL con audio por Bluetooth. Si algo no anda, abrí un *issue* contando el modelo del dispositivo.
+On Android TV, it's handy to bring the APK over on a USB stick or with an app like Downloader.
 
-## Ayuda a que JustAnotherPlayer siga creciendo
+## Status
 
-JustAnotherPlayer es gratuito y libre de publicidad. Tu apoyo nos ayuda a mantener el proyecto, incorporar mejoras y desarrollar nuevas funcionalidades.
+Beta, under development. Changes are tested on a TCL TV with Bluetooth audio. If something doesn't work, open an *issue* with your device model.
+
+## Help JustAnotherPlayer keep growing
+
+JustAnotherPlayer is free and ad-free. Your support helps us maintain the project, make improvements and build new features.
 
 <p>
   <a href="https://paypal.me/bersoage"><img src="docs/apoyo/paypal.svg" height="44" alt="PayPal"></a>&nbsp;
   <a href="https://cafecito.app/bersoage"><img src="docs/apoyo/cafecito.svg" height="44" alt="Cafecito"></a>
 </p>
 
-**PayPal:** desde cualquier país, con tarjeta o cuenta PayPal · **Cafecito:** desde Argentina, con Mercado Pago
+**PayPal:** from any country, with a card or PayPal account · **Cafecito:** from Argentina, with Mercado Pago
 
-## Créditos y licencia
+## Credits and license
 
-- Desarrollo y diseño: **@Sr.BernS - Bernardo Soage - Corrientes Argentina**
-- Base: [Just (Video) Player](https://github.com/moneytoo/Player) de Marcel Dopita (moneytoo), licencia [Unlicense](LICENSE)
-- Motor: [Media3 / ExoPlayer](https://github.com/androidx/media)
+- Development and design: **@Sr.BernS - Bernardo Soage - Corrientes, Argentina**
+- Based on: [Just (Video) Player](https://github.com/moneytoo/Player) by Marcel Dopita (moneytoo), [Unlicense](LICENSE)
+- Engine: [Media3 / ExoPlayer](https://github.com/androidx/media)
