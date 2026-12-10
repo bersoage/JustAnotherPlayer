@@ -29,17 +29,17 @@ Just es el reproductor recomendado de **[FlareBelt](https://github.com/bersoage/
 - **Estéreo siempre:** el audio se decodifica y se mezcla dentro del reproductor, sin pasar a hardware que no lo soporte.
 - **Línea de diagnóstico** para ver qué audio está llegando y confirmar que el procesamiento está activo.
 
-![Panel de sonido (ilustración)](docs/panel-sonido.png)
+![Panel de sonido](docs/capturas/es-panel-sonido.jpg)
 
 ### 🎚️ Efectos: graves, agudos y eco
 Pantalla propia, abierta desde el panel de sonido. **Graves** y **Agudos** de -12 a +12 dB, y **Eco** de 0 a 100 %, con tiempo ajustable (150 a 600 ms) y modo **rebote** que va de izquierda a derecha. Sin reverb, a propósito, para no hacer lento el procesador en videos 4K.
 
-![Efectos (ilustración)](docs/efectos.png)
+![Efectos](docs/capturas/es-efectos.jpg)
 
 ### ⏱️ Sincronía de audio flotante, de ±3000 ms
 Se ajusta como una tira flotante **sobre el video**, para ver los labios mientras corriges. Se mantiene 60 segundos y se cierra con OK. Si mantienes presionado el botón, avanza rápido.
 
-![Sincronía (ilustración)](docs/sincronia.png)
+![Sincronía de audio sobre el video](docs/capturas/es-sincronia.jpg)
 
 ### 🧠 Recuerda cada video
 Al volver a un video, retoma su pista de audio, subtítulo, modo de pantalla, velocidad, sincronías, balance, voces, potenciador y efectos.
@@ -53,8 +53,12 @@ Sincronía de subtítulos flotante sobre el video (±10 s) y lectura correcta de
 
 **Traducción automática** de los subtítulos incorporados al idioma que elijas (con Google ML Kit, sin conexión una vez descargado el idioma), con la opción de ver el original en pequeño debajo. Todo desde el menú propio del botón de subtítulos: pistas, «Ninguno», traducir y mostrar el original.
 
+![Subtítulos en inglés traducidos al español, con el original debajo](docs/capturas/es-subtitulos.jpg)
+
 ### 🎛️ Barra pensada para el control remoto
 Pista de audio y velocidad a la vista, menú de subtítulos propio y **Ajustes con un click**, que pausa el video y lo deja como estaba al volver. En el teléfono parado, la barra muestra solo Subtítulos y Pista de audio, y el resto va en el menú ⋮.
+
+![Barra de controles](docs/capturas/es-barra.jpg)
 
 ### 🛟 Salvavidas
 Si la reproducción queda atascada 15 segundos (pasa por red al adelantar), Just avisa y rearma el reproductor en el mismo punto, sin que tengas que salir y volver a entrar.
@@ -70,10 +74,6 @@ Inglés, español, portugués de Brasil, chino simplificado, japonés, coreano, 
 
 ### 🎨 Diseño propio
 Barra de reproducción roja con punto blanco de centro rojo, íconos rediseñados, **ecualizador animado** en el botón de sonido (se mueve solo mientras reproduce), ajustes oscuros con acento rojo, y la barra se muestra **3 segundos al iniciar cada video**.
-
-![Barra (ilustración)](docs/barra.png)
-
-*Las imágenes de esta sección son ilustraciones del diseño.*
 
 ## Lo que conserva de Just Player
 

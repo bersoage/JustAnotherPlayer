@@ -29,17 +29,17 @@ Just is the recommended player of **[FlareBelt](https://github.com/bersoage/Flar
 - **Always stereo:** audio is decoded and mixed inside the player, never handed off to hardware that can't handle it.
 - **Diagnostic line** that shows which audio is coming in and confirms processing is on.
 
-![Sound panel (illustration)](docs/panel-sonido.png)
+![Sound panel](docs/capturas/en-panel-sonido.jpg)
 
 ### 🎚️ Effects: bass, treble and echo
 Its own screen, opened from the sound panel. **Bass** and **Treble** from -12 to +12 dB, and **Echo** from 0 to 100 %, with adjustable delay (150 to 600 ms) and a **bounce** mode that sweeps left to right. No reverb, on purpose, so 4K videos don't bog down the processor.
 
-![Effects (illustration)](docs/efectos.png)
+![Effects](docs/capturas/en-efectos.jpg)
 
 ### ⏱️ Floating audio sync, ±3000 ms
 Adjust it on a floating strip **over the video**, so you can watch the lips while you fix it. It stays up for 60 seconds and closes with OK. Hold the button down to move faster.
 
-![Sync (illustration)](docs/sincronia.png)
+![Audio sync over the video](docs/capturas/en-sincronia.jpg)
 
 ### 🧠 Remembers every video
 When you come back to a video, it restores its audio track, subtitle, screen mode, speed, sync offsets, balance, dialogue boost, booster and effects.
@@ -53,8 +53,12 @@ Floating subtitle sync over the video (±10 s) and correct reading of ANSI files
 
 **Automatic translation** of embedded subtitles into the language you choose (with Google ML Kit, offline once the language is downloaded), with the option to show the original in small text below. All from the subtitle button's own menu: tracks, «None», translate and show original.
 
+![English subtitles translated to Spanish, with the original below](docs/capturas/es-subtitulos.jpg)
+
 ### 🎛️ A bar designed for the remote
 Audio track and speed in plain sight, its own subtitle menu and **one-click Settings**, which pauses the video and leaves it as it was when you return. On a phone held upright, the bar shows only Subtitles and Audio track, and the rest goes in the ⋮ menu.
+
+![Control bar](docs/capturas/en-barra.jpg)
 
 ### 🛟 Lifesaver
 If playback gets stuck for 15 seconds (it happens over the network when seeking), Just lets you know and rebuilds the player at the same spot, without you having to exit and come back in.
@@ -70,10 +74,6 @@ English, Spanish, Brazilian Portuguese, Simplified Chinese, Japanese, Korean, Ge
 
 ### 🎨 Its own design
 Red seek bar with a white dot and red center, redesigned icons, an **animated equalizer** on the sound button (it only moves while playing), dark settings with a red accent, and the bar shows for **3 seconds at the start of every video**.
-
-![Bar (illustration)](docs/barra.png)
-
-*The images in this section are design illustrations.*
 
 ## What it keeps from Just Player
 
