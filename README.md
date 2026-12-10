@@ -81,6 +81,17 @@ En Android TV es práctico pasar el APK por pendrive o con una app como Download
 
 Versión beta, en desarrollo. Los cambios se prueban en un TV TCL con audio por Bluetooth. Si algo no anda, abrí un *issue* contando el modelo del dispositivo.
 
+## Ayuda a que JustAnotherPlayer siga creciendo
+
+JustAnotherPlayer es gratuito y libre de publicidad. Tu apoyo nos ayuda a mantener el proyecto, incorporar mejoras y desarrollar nuevas funcionalidades.
+
+<p>
+  <a href="https://paypal.me/bersoage"><img src="docs/apoyo/paypal.svg" height="44" alt="PayPal"></a>&nbsp;
+  <a href="https://cafecito.app/bersoage"><img src="docs/apoyo/cafecito.svg" height="44" alt="Cafecito"></a>
+</p>
+
+**PayPal:** desde cualquier país, con tarjeta o cuenta PayPal · **Cafecito:** desde Argentina, con Mercado Pago
+
 ## Créditos y licencia
 
 - Desarrollo y diseño: **@Sr.BernS - Bernardo Soage - Corrientes Argentina**
