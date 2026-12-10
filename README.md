@@ -30,7 +30,7 @@ Just es el reproductor recomendado de **[FlareBelt](https://github.com/bersoage/
 ![Panel de sonido (ilustración)](docs/panel-sonido.png)
 
 ### 🎚️ Efectos: graves, agudos y eco
-Pantalla propia, abierta desde el panel de sonido. **Graves** y **Agudos** de -12 a +12 dB, y **Eco** de 0 a 100 %. Sin reverb, a propósito, para no hacer lento el procesador en videos 4K.
+Pantalla propia, abierta desde el panel de sonido. **Graves** y **Agudos** de -12 a +12 dB, y **Eco** de 0 a 100 %, con tiempo ajustable (150 a 600 ms) y modo **rebote** que va de izquierda a derecha. Sin reverb, a propósito, para no hacer lento el procesador en videos 4K.
 
 ![Efectos (ilustración)](docs/efectos.png)
 
@@ -45,10 +45,20 @@ Al volver a un video, retoma su pista de audio, subtítulo, modo de pantalla, ve
 ### 💬 Subtítulos
 Sincronía de subtítulos flotante sobre el video (±10 s) y lectura correcta de archivos en ANSI (acentos y ñ), con opción manual en ajustes.
 
+**Idioma detectado:** si una pista de subtítulos viene sin idioma, Just lo reconoce leyendo las primeras líneas y la muestra como «Inglés (SRT) (detectado)».
+
+**Altura y tamaño** de los subtítulos desde el mismo menú, con un texto de ejemplo y el video en pausa mientras ajustás.
+
 **Traducción automática** de los subtítulos incorporados al idioma que elijas (con Google ML Kit, sin conexión una vez bajado el idioma), con la opción de ver el original en chiquito abajo. Todo desde el menú propio del botón de subtítulos: pistas, «Ninguno», traducir y mostrar el original.
 
+### 🎛️ Barra pensada para el control remoto
+Pista de audio y velocidad a la vista, menú de subtítulos propio y **Ajustes con un click**, que pausa el video y lo deja como estaba al volver. En el teléfono parado, la barra muestra solo Subtítulos y Pista de audio, y el resto va en el menú ⋮.
+
+### 🛟 Salvavidas
+Si la reproducción queda trabada 15 segundos (pasa por red al adelantar), Just avisa y rearma el reproductor en el mismo punto, sin que tengas que salir y volver a entrar.
+
 ### 📡 Búfer de red y actualizaciones
-Búfer Normal / Grande / Máximo para archivos pesados por red, con los segundos cargados en el panel de sonido. La app avisa cuando hay una beta nueva y la baja desde GitHub (siempre con tu confirmación).
+Búfer Normal / Grande / Máximo para archivos pesados por red, con los segundos cargados al lado del tiempo cuando el video viene por red. La app avisa cuando hay una beta nueva y la baja desde GitHub (siempre con tu confirmación).
 
 ### 🌈 Dolby Vision o HDR10, a elección
 Si el archivo trae ambos, elegís cuál reproducir. En HDR10 no hay parpadeo.
@@ -71,7 +81,7 @@ Barra de reproducción roja con punto blanco de centro rojo, íconos rediseñado
 
 ## Instalación
 
-1. Bajá el último APK desde [**Releases → beta**](https://github.com/bersoage/JustAnotherPlayer/releases/tag/beta) (archivo `JustAnotherPlayer-betaN.apk`).
+1. Bajá el último APK desde [**Releases → beta**](https://github.com/bersoage/JustAnotherPlayer/releases/tag/beta) o directo con este link fijo, que siempre baja la última beta: [`JustAnotherPlayer.apk`](https://github.com/bersoage/JustAnotherPlayer/releases/download/beta/JustAnotherPlayer.apk). Después, la app avisa sola cuando hay una nueva.
 2. Instalalo en el TV o teléfono. Es una app **aparte**: no pisa a Just Player.
 3. Abrí un video; el botón de sonido es el quinto de la barra.
 
