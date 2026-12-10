@@ -128,9 +128,9 @@
     <string name="subtitle_menu_size">Tamaño: %d%%</string>
     <string name="subtitle_sample">Así se ven los subtítulos.\nSegunda línea de ejemplo.</string>
     <string name="stall_rescue">Se trabó: reconectando…</string>
-    <string name="pref_cafe_header">☕ Invitame un cafecito</string>
-    <string name="pref_cafe_text">JustAnotherPlayer es gratis y sin publicidad. Si te sirve, podés invitarme un café.</string>
-    <string name="pref_cafe_cafecito">Argentina, con Mercado Pago</string>
-    <string name="pref_cafe_paypal">Resto del mundo, con tarjeta</string>
-    <string name="pref_cafe_scan">O escaneá con el celu:</string>
+    <string name="pref_cafe_header">Ayuda a que JustAnotherPlayer siga creciendo</string>
+    <string name="pref_cafe_text">JustAnotherPlayer es gratuito y libre de publicidad. Tu apoyo nos ayuda a mantener el proyecto, incorporar mejoras y desarrollar nuevas funcionalidades.</string>
+    <string name="pref_cafe_cafecito">Desde Argentina, con Mercado Pago</string>
+    <string name="pref_cafe_paypal">Desde cualquier país, con tarjeta o cuenta PayPal</string>
+    <string name="pref_cafe_scan">O escanea con el celular:</string>
 </resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo de Cafecito dibujado (el mismo de FlareBelt beta 117). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="40" android:viewportHeight="40">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M0,20a20,20 0,1 0,40 0a20,20 0,1 0,-40 0Z" />
+    <path android:fillColor="#FF22252B"
+        android:pathData="M11,16L26,16L26,22C26,26 23,29 19,29L18,29C14,29 11,26 11,22Z" />
+    <path android:strokeColor="#FF22252B" android:strokeWidth="2.4"
+        android:pathData="M27,18A3,3 0,0 1,27 24" />
+    <path android:strokeColor="#FF22252B" android:strokeWidth="1.8" android:strokeLineCap="round"
+        android:pathData="M15,9L15,14M19,9L19,14M23,9L23,14" />
+</vector>

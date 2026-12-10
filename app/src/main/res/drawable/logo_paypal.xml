@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo de PayPal dibujado (el mismo de FlareBelt beta 117). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="40" android:viewportHeight="40">
+    <path android:fillColor="#FF003087"
+        android:pathData="M11,2L23,2C29,2 33,5 32,11C31,18 26,21 20,21L16,21L14,34L7,34Z" />
+    <path android:fillColor="#F2009CDE"
+        android:pathData="M16,8L27,8C32,8 35,11 34,16C33,22 29,25 23,25L20,25L18,38L12,38Z" />
+</vector>

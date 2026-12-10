@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Los QR de Cafecito y PayPal (para la tele, que no tiene navegador). -->
+<!-- Los QR de PayPal y Cafecito (para la tele, que no tiene navegador). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -28,6 +28,33 @@
             android:gravity="center_horizontal"
             android:orientation="vertical">
             <ImageView
+                android:id="@+id/cafe_qr_paypal"
+                android:layout_width="140dp"
+                android:layout_height="140dp"
+                android:contentDescription="PayPal QR" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:drawableStart="@drawable/logo_paypal"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:text="PayPal"
+                android:textAppearance="?android:attr/textAppearanceMedium" />
+            <TextView
+                android:layout_width="150dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/pref_cafe_paypal"
+                android:textAppearance="?android:attr/textAppearanceSmall" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="28dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <ImageView
                 android:id="@+id/cafe_qr_cafecito"
                 android:layout_width="140dp"
                 android:layout_height="140dp"
@@ -36,6 +63,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
+                android:drawableStart="@drawable/logo_cafecito"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
                 android:text="Cafecito"
                 android:textAppearance="?android:attr/textAppearanceMedium" />
             <TextView
@@ -46,29 +76,5 @@
                 android:textAppearance="?android:attr/textAppearanceSmall" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="28dp"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-            <ImageView
-                android:id="@+id/cafe_qr_paypal"
-                android:layout_width="140dp"
-                android:layout_height="140dp"
-                android:contentDescription="PayPal QR" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="PayPal"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-            <TextView
-                android:layout_width="150dp"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="@string/pref_cafe_paypal"
-                android:textAppearance="?android:attr/textAppearanceSmall" />
-        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

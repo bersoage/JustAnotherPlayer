@@ -155,7 +155,7 @@
 
     </PreferenceCategory>
 
-    <!-- ☕ Invitame un cafecito (2026-12-09): solo acá, sin avisos ni recordatorios (REGLAS.md, regla 6). -->
+    <!-- Apoyo (2026-12-09; texto nuevo 2026-12-10, igual que FlareBelt beta 117, PayPal primero): solo acá, sin avisos ni recordatorios (REGLAS.md, regla 6). -->
     <PreferenceCategory
         app:key="cafecito"
         app:title="@string/pref_cafe_header">
@@ -166,14 +166,16 @@
             app:summary="@string/pref_cafe_text" />
 
         <Preference
-            app:key="cafe_cafecito"
-            app:title="Cafecito"
-            app:summary="@string/pref_cafe_cafecito" />
-
-        <Preference
             app:key="cafe_paypal"
+            app:icon="@drawable/logo_paypal"
             app:title="PayPal"
             app:summary="@string/pref_cafe_paypal" />
+
+        <Preference
+            app:key="cafe_cafecito"
+            app:icon="@drawable/logo_cafecito"
+            app:title="Cafecito"
+            app:summary="@string/pref_cafe_cafecito" />
 
         <com.brouken.player.CafeQrPreference
             app:key="cafe_qr"
